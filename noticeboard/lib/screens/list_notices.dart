@@ -10,6 +10,7 @@ import 'package:noticeboard/models/notice_intro.dart';
 import 'package:noticeboard/models/paginated_info.dart';
 import 'package:noticeboard/services/auth/auth_repository.dart';
 import '../enum/list_notices_enum.dart';
+import '../enum/sort_mode_enum.dart';
 import '../bloc/list_notices_bloc.dart';
 import '../global/global_constants.dart';
 import '../global/global_functions.dart';
@@ -57,6 +58,7 @@ class _ListNoticesState extends State<ListNotices> {
 
   void clearSearch() {
     _controller!.clear();
+    _listNoticesBloc.resetSortMode();
   }
 
   @override
@@ -336,6 +338,9 @@ class _ListNoticesState extends State<ListNotices> {
                         return Container();
                       })
                   : Container(),
+              widget.listNoticeMetaData!.isSearch
+                  ? buildSortBar()
+                  : Container(),
               Expanded(
                 child: Container(
                   width: width,
@@ -362,6 +367,45 @@ class _ListNoticesState extends State<ListNotices> {
         ]),
       ),
     );
+  }
+
+  // Shown only while there is a query, like the web sort dropdown.
+  Widget buildSortBar() {
+    return ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller!,
+        builder: (context, value, _) {
+          if (value.text.trim().isEmpty) return Container();
+          return StreamBuilder<SortMode>(
+              stream: _listNoticesBloc.sortModeStream,
+              initialData: _listNoticesBloc.sortMode,
+              builder: (context, snapshot) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                      left: 19.0, right: 19.0, top: 10.0, bottom: 5.0),
+                  child: Row(
+                    children: SortMode.values.map((mode) {
+                      bool selected = snapshot.data == mode;
+                      return Padding(
+                        padding: EdgeInsets.only(right: 8.0),
+                        child: ChoiceChip(
+                          label: Text(mode.label),
+                          selected: selected,
+                          showCheckmark: false,
+                          selectedColor: globalBlueColor,
+                          backgroundColor: globalLightBlueColor,
+                          labelStyle: TextStyle(
+                              color:
+                                  selected ? globalWhiteColor : globalBlueColor,
+                              fontWeight: FontWeight.w600),
+                          onSelected: (_) =>
+                              _listNoticesBloc.setSortMode(mode),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                );
+              });
+        });
   }
 
   FutureBuilder buildProfilePic() {
