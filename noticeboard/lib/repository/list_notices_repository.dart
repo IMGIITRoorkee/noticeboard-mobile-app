@@ -4,6 +4,7 @@ import '../global/global_constants.dart';
 import '../routes/routing_constants.dart';
 import '../services/api_service/api_service.dart';
 import '../models/notice_intro.dart';
+import '../enum/sort_mode_enum.dart';
 
 class ListNoticesRepository {
   ApiService _apiService = ApiService();
@@ -56,9 +57,9 @@ class ListNoticesRepository {
   }
 
   Future<PaginatedInfo> fetchSearchFilteredNotices(
-      String endpoint, int page, String keyword) async {
-    PaginatedInfo searchFilteredNotices =
-        await _apiService.fetchSearchFilteredResults(endpoint, page, keyword);
+      String endpoint, int page, String keyword, SortMode sortMode) async {
+    PaginatedInfo searchFilteredNotices = await _apiService
+        .fetchSearchFilteredResults(endpoint, page, keyword, sortMode);
     return searchFilteredNotices;
   }
 
@@ -79,9 +80,10 @@ class ListNoticesRepository {
     return unreadCount;
   }
 
-  Future<PaginatedInfo> fetchAllSearchResults(int page, String keyword) async {
+  Future<PaginatedInfo> fetchAllSearchResults(
+      int page, String keyword, SortMode sortMode) async {
     PaginatedInfo allSearchNotices =
-        await _apiService.fetchSearchResultsAll(page, keyword);
+        await _apiService.fetchSearchResultsAll(page, keyword, sortMode);
     return allSearchNotices;
   }
 }

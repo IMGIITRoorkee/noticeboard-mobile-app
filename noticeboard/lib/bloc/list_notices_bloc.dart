@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../routes/routing_constants.dart';
 import '../enum/dynamic_fetch_enum.dart';
 import '../models/filters_list.dart';
+import '../enum/sort_mode_enum.dart';
 
 class ListNoticesBloc {
   BuildContext? context;
@@ -24,6 +25,7 @@ class ListNoticesBloc {
 
   String searchQuery = ''; // search
   bool isSearching = false; // search
+  SortMode sortMode = SortMode.relevance; // matches web default
 
   final _eventController = StreamController<ListNoticesEvent>();
   StreamSink<ListNoticesEvent> get eventSink => _eventController.sink;
@@ -72,6 +74,10 @@ class ListNoticesBloc {
   StreamSink<String> get querySink => _queryController.sink;
   Stream<String> get _queryStream => _queryController.stream;
 
+  // Broadcast: the sort bar is rebuilt as the query changes.
+  final _sortModeController = StreamController<SortMode>.broadcast();
+  Stream<SortMode> get sortModeStream => _sortModeController.stream;
+
   ListNoticesRepository _listNoticesRepository = ListNoticesRepository();
 
   ListNoticesBloc() {
@@ -103,6 +109,8 @@ class ListNoticesBloc {
         await _listNoticesRepository.markReadUnreadNotice(obj);
       } catch (e) {
         object.read = false;
+        // Opened from a link or a push, so there is no list to update
+        if (object.fromDeepLink) return;
         updateUi(object);
         ScaffoldMessenger.of(context!).showSnackBar(SnackBar(
           content: Text("Error!"),
@@ -244,6 +252,20 @@ class ListNoticesBloc {
     _unreadCountController.close();
     _isSearchingController.close();
     _queryController.close();
+    _sortModeController.close();
+  }
+
+  void setSortMode(SortMode mode) {
+    if (mode == sortMode) return;
+    sortMode = mode;
+    _sortModeController.add(mode);
+    searchHandler();
+  }
+
+  // Clearing the search returns to the default, as on web.
+  void resetSortMode() {
+    sortMode = SortMode.relevance;
+    _sortModeController.add(sortMode);
   }
 
   Future refreshNotices() async {
@@ -268,7 +290,7 @@ class ListNoticesBloc {
     if (searchQuery != '') {
       try {
         PaginatedInfo paginatedInfo = await _listNoticesRepository
-            .fetchAllSearchResults(page, searchQuery);
+            .fetchAllSearchResults(page, searchQuery, sortMode);
         List<NoticeIntro?>? allSearchResults = paginatedInfo.list;
         handleAfterFetch(paginatedInfo.hasMore!, allSearchResults);
       } catch (e) {
@@ -283,7 +305,7 @@ class ListNoticesBloc {
       try {
         PaginatedInfo paginatedInfo =
             await _listNoticesRepository.fetchSearchFilteredNotices(
-                filterResult.endpoint!, page, searchQuery);
+                filterResult.endpoint!, page, searchQuery, sortMode);
         List<NoticeIntro?>? allSearchFilteredNotices = paginatedInfo.list;
         handleAfterFetch(paginatedInfo.hasMore!, allSearchFilteredNotices);
       } catch (e) {
@@ -464,12 +486,13 @@ class ListNoticesBloc {
   }
 
   void updateUi(NoticeIntro? object) {
-    if(object != null){
-       dynamicNoticeList![dynamicNoticeList!
-        .indexWhere((noticeIntro) => noticeIntro!.id == object.id)] = object;
+    // No list behind a notice opened from a link.
+    if (object == null || dynamicNoticeList == null) return;
+    int index = dynamicNoticeList!
+        .indexWhere((noticeIntro) => noticeIntro!.id == object.id);
+    if (index == -1) return;
+    dynamicNoticeList![index] = object;
     _listNoticesSink
         .add(PaginatedInfo(list: dynamicNoticeList, hasMore: hasMore));
-    }
-   
   }
 }

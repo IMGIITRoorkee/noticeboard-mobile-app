@@ -4,6 +4,7 @@ import 'package:noticeboard/models/notice_intro.dart';
 import 'package:noticeboard/screens/bottom_navigation.dart';
 import 'package:noticeboard/screens/profile.dart';
 import './routing_constants.dart';
+import '../screens/authority_settings.dart';
 import '../screens/login.dart';
 import '../screens/list_notices.dart';
 import '../screens/launching.dart';
@@ -20,6 +21,8 @@ class MyRouter {
         return MaterialPageRoute(builder: (context) => MyBottomNavigationBar());
       case profileRoute:
         return MaterialPageRoute(builder: (context) => Profile());
+      case authoritySettingsRoute:
+        return MaterialPageRoute(builder: (context) => AuthoritySettings());
       case listNoticesRoute:
         ListNoticeMetaData? listNoticeMetaData =
             settings.arguments as ListNoticeMetaData?;
