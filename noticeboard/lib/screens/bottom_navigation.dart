@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:noticeboard/global/global_functions.dart';
 import '../enum/dynamic_fetch_enum.dart';
+import '../screens/authority_settings.dart';
 import '../screens/list_notices.dart';
 import '../models/notice_intro.dart';
 import '../bloc/bottom_navigator_bloc.dart';
@@ -68,7 +69,14 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
           return Scaffold(
             body: IndexedStack(
               index: snapshot.data,
-              children: widgetOptions,
+              children: [
+                ...widgetOptions,
+                // Built only while it is open, so that it loads the switches
+                // afresh: they can also be changed on the web or another phone
+                snapshot.data == widgetOptions.length
+                    ? AuthoritySettings()
+                    : Container(),
+              ],
             ),
             bottomNavigationBar: BottomNavigationBar(
               type: BottomNavigationBarType.fixed,
@@ -76,6 +84,7 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
               items: <BottomNavigationBarItem>[
                 instituteNoticesBottomItem,
                 placementInternshipBottomItem,
+                notificationSettingsBottomItem,
               ],
               unselectedItemColor: Color(0XFFD4D4D4),
               currentIndex: snapshot.data!,

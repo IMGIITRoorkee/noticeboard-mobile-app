@@ -10,7 +10,13 @@ BottomNavigationBarItem instituteNoticesBottomItem = BottomNavigationBarItem(
 
 BottomNavigationBarItem placementInternshipBottomItem = BottomNavigationBarItem(
   icon: Icon(Icons.school),
-  label: 'Placement and Internships',
+  label: 'Placements',
+);
+
+BottomNavigationBarItem notificationSettingsBottomItem =
+    BottomNavigationBarItem(
+  icon: Icon(Icons.notifications),
+  label: 'Notifications',
 );
 
 TextStyle fixedBottomItemTextStyle = TextStyle(

@@ -16,3 +16,6 @@ const String IMPORTANT_NOTICES = 'api/noticeboard/new/?important=true&page=';
 const String EXPIRED_NOTICES = 'api/noticeboard/old/?page=';
 const String BOOKMARKED_NOTICES = 'api/noticeboard/star_filter_view/?page=';
 const String NOTIFICATION_EP = 'api/notifications/token/';
+const String SUBSCRIPTION_EP = 'api/notifications/subscription/';
+const String SUBSCRIPTION_TREE =
+    'api/categories/subscription_tree/?action=notifications&page=';
