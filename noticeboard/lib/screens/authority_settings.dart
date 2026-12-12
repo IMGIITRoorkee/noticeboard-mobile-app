@@ -4,6 +4,7 @@ import '../bloc/authority_settings_bloc.dart';
 import '../global/global_constants.dart';
 import '../global/global_functions.dart';
 import '../models/authority.dart';
+import '../styles/app_colors.dart';
 import '../styles/authority_settings_consts.dart';
 
 /// Lets the person choose whose notices they get notifications for.
@@ -51,13 +52,13 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: globalWhiteColor,
+      backgroundColor: context.colors.background,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: globalWhiteColor,
+        backgroundColor: context.colors.background,
         leadingWidth: 40.0,
         leading: IconButton(
-          icon: screenPopIcon(Colors.black),
+          icon: screenPopIcon(context.colors.text),
           onPressed: () => navigatorKey.currentState!.pop(),
         ),
         title: authoritySettingsHeading,
@@ -83,7 +84,7 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
           child: TextField(
             controller: _searchController,
             onChanged: (_) => setState(() {}),
-            decoration: searchAuthoritiesDecoration,
+            decoration: searchAuthoritiesDecoration(context),
           ),
         ),
         Expanded(child: buildList(state)),
@@ -111,7 +112,7 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
       if (group.children.isNotEmpty) {
         rows.add(Padding(
           padding: const EdgeInsets.fromLTRB(19.0, 16.0, 19.0, 4.0),
-          child: Text(group.name, style: groupCountTxtStyle),
+          child: Text(group.name, style: groupCountTxtStyle(context)),
         ));
       }
       rows.addAll(matches.map((leaf) => buildAuthority(state, leaf)));
@@ -120,7 +121,7 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
     if (rows.isEmpty) {
       return Center(
           child: Text('No authority matches your search',
-              style: groupCountTxtStyle));
+              style: groupCountTxtStyle(context)));
     }
     return ListView.builder(
       itemCount: rows.length,
@@ -139,9 +140,9 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
           : _expanded.add(group.slug)),
       leading: Icon(expanded ? Icons.expand_less : Icons.expand_more),
       minLeadingWidth: 0,
-      title: Text(group.name, style: groupTxtStyle),
+      title: Text(group.name, style: groupTxtStyle(context)),
       subtitle: Text('${state.countOn(group)} of ${group.leaves.length} on',
-          style: groupCountTxtStyle),
+          style: groupCountTxtStyle(context)),
       trailing: Switch(
         value: state.isOn(group),
         activeThumbColor: globalBlueColor,
@@ -164,7 +165,7 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
 
   Widget buildBlockedNotice() {
     return Container(
-      color: globalLightBlueColor,
+      color: context.colors.tint,
       padding: const EdgeInsets.fromLTRB(19.0, 8.0, 8.0, 8.0),
       child: Row(
         children: [

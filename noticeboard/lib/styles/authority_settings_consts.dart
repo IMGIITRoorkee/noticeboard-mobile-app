@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
-var globalLightBlueColor = Color(0xFFedf4ff);
-var globalWhiteColor = Colors.white;
 var globalBlueColor = Color(0xFF5288da);
 
 Text authoritySettingsHeading = Text(
@@ -10,10 +9,11 @@ Text authoritySettingsHeading = Text(
       fontSize: 18.0, fontWeight: FontWeight.w700, color: globalBlueColor),
 );
 
-InputDecoration searchAuthoritiesDecoration = InputDecoration(
+InputDecoration searchAuthoritiesDecoration(BuildContext context) =>
+    InputDecoration(
   prefixIcon: Icon(Icons.search, color: globalBlueColor),
   filled: true,
-  fillColor: globalLightBlueColor,
+  fillColor: context.colors.tint,
   isDense: true,
   hintText: 'Search authorities',
   border: OutlineInputBorder(
@@ -22,10 +22,12 @@ InputDecoration searchAuthoritiesDecoration = InputDecoration(
   ),
 );
 
-TextStyle groupTxtStyle = TextStyle(
-    fontSize: 15.0, color: Color(0xFF444444), fontWeight: FontWeight.w700);
+TextStyle groupTxtStyle(BuildContext context) => TextStyle(
+    fontSize: 15.0,
+    color: context.colors.mutedText,
+    fontWeight: FontWeight.w700);
 
-TextStyle groupCountTxtStyle =
-    TextStyle(fontSize: 12.0, color: Color(0xFF444444));
+TextStyle groupCountTxtStyle(BuildContext context) =>
+    TextStyle(fontSize: 12.0, color: context.colors.mutedText);
 
 TextStyle authorityTxtStyle = TextStyle(fontSize: 14.0);

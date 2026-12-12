@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:noticeboard/models/user_profile.dart';
+import '../../global/theme_controller.dart';
 import '../endpoints/urls.dart';
 import '../notifications/push_token_service.dart';
 import 'package:http/http.dart' as http;
@@ -78,12 +79,17 @@ class AuthService {
     return AccessToken(accessToken: accessToken);
   }
 
-  /// Wipes everything about the person, but not the id of this install
+  /// Wipes everything about the person, but not what belongs to the install
   Future clearSession() async {
-    String? installId = await storage.read(key: installIdKey);
+    final Map<String, String?> kept = {
+      for (final key in [installIdKey, themeModeKey])
+        key: await storage.read(key: key)
+    };
     await storage.deleteAll();
-    if (installId != null) {
-      await storage.write(key: installIdKey, value: installId);
+    for (final entry in kept.entries) {
+      if (entry.value != null) {
+        await storage.write(key: entry.key, value: entry.value);
+      }
     }
   }
 
