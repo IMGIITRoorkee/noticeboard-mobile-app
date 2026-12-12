@@ -26,7 +26,12 @@ class AuthRepository {
       await _authService.storeProfile(userProfile);
       unawaited(PushTokenService.instance.register());
       previousRoute = loginRoute;
-      navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
+      final String? pendingNotice = DeepLinkService.takePendingNotice();
+      if (pendingNotice != null) {
+        await DeepLinkService.openNotice(pendingNotice, goHomeOnError: true);
+      } else {
+        navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
+      }
     } catch (e) {
       throw Exception(e);
     }
@@ -46,6 +51,7 @@ class AuthRepository {
         navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
       }
     } else {
+      DeepLinkService.openAfterLogin(initialNotice);
       navigatorKey.currentState!.pushNamed(loginRoute);
     }
   }

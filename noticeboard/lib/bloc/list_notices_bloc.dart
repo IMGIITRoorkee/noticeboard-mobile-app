@@ -109,6 +109,8 @@ class ListNoticesBloc {
         await _listNoticesRepository.markReadUnreadNotice(obj);
       } catch (e) {
         object.read = false;
+        // Opened from a link or a push, so there is no list to update
+        if (object.fromDeepLink) return;
         updateUi(object);
         ScaffoldMessenger.of(context!).showSnackBar(SnackBar(
           content: Text("Error!"),

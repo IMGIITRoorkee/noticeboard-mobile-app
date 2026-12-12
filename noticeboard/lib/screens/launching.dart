@@ -6,6 +6,7 @@ import 'package:noticeboard/styles/profile_constants.dart';
 import '../global/global_constants.dart';
 import '../services/auth/auth_repository.dart';
 import '../services/deep_link/deep_link_service.dart';
+import '../services/notifications/push_tap_service.dart';
 import '../global/global_functions.dart';
 import '../styles/login_constants.dart';
 
@@ -24,15 +25,19 @@ class _LauncherState extends State<Launcher> {
   }
 
   Future initiateBrain() async {
+    String? initialNotice;
     try {
-      String? noticeFromLink = await DeepLinkService.initialNoticeId();
-      await _authRepository.checkIfAlreadySignedIn(noticeFromLink);
-      DeepLinkService.listen();
+      initialNotice = await DeepLinkService.initialNoticeId() ??
+          await PushTapService.instance.initialNoticeId();
+      await _authRepository.checkIfAlreadySignedIn(initialNotice);
     } catch (e) {
       showGenericError();
+      DeepLinkService.openAfterLogin(initialNotice);
       // Being offline also ends up here, so the session is left in place
       navigatorKey.currentState!.pushNamed(loginRoute);
     }
+    DeepLinkService.listen();
+    PushTapService.instance.listen();
   }
 
   @override

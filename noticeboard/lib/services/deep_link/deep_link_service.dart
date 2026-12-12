@@ -10,10 +10,11 @@ import '../../routes/routing_constants.dart';
 import '../api_service/api_service.dart';
 import '../auth/auth_service.dart';
 
-// Opens .../noticeboard/notice/<id> links.
+// Opens .../noticeboard/notice/<id> links, and the notices of tapped pushes.
 class DeepLinkService {
   static StreamSubscription<Uri>? _sub;
   static String? _initialLink;
+  static String? _pendingNotice;
 
   // Notice id from the link that launched the app.
   static Future<String?> initialNoticeId() async {
@@ -36,9 +37,7 @@ class DeepLinkService {
       }
       final String? id = noticeIdFromUri(uri);
       if (id == null) return;
-      final refreshToken = await AuthService().fetchRefreshToken();
-      if (refreshToken.refreshToken == null) return; // logged out
-      await openNotice(id, goHomeOnError: false);
+      await openWhileRunning(id);
     }, onError: (err) {
       showGenericError();
     });
@@ -50,6 +49,33 @@ class DeepLinkService {
     final int i = segs.indexOf('notice');
     if (i == -1 || i + 1 >= segs.length) return null;
     return int.tryParse(segs[i + 1]) == null ? null : segs[i + 1];
+  }
+
+  // Remembers a notice that was asked for while nobody is logged in.
+  static void openAfterLogin(String? id) => _pendingNotice = id;
+
+  static String? takePendingNotice() {
+    final String? id = _pendingNotice;
+    _pendingNotice = null;
+    return id;
+  }
+
+  static Future<void> openWhileRunning(String id) async {
+    final AuthService authService = AuthService();
+    final refreshToken = await authService.fetchRefreshToken();
+    if (refreshToken.refreshToken == null) {
+      openAfterLogin(id);
+      return;
+    }
+    try {
+      // The app may have been in the background for longer than the access
+      // token lasts, and it is otherwise only renewed on launch
+      await authService.initHandle();
+    } catch (e) {
+      showGenericError();
+      return;
+    }
+    await openNotice(id, goHomeOnError: false);
   }
 
   // Puts the notice on top of home, so back lands on home.
