@@ -1,11 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
-import 'package:noticeboard/bloc/list_notices_bloc.dart';
-import 'package:noticeboard/global/global_functions.dart';
-import 'package:noticeboard/models/notice_content.dart';
-import 'package:noticeboard/models/notice_intro.dart';
 import 'package:noticeboard/routes/routing_constants.dart';
-import 'package:noticeboard/services/api_service/api_service.dart';
+import 'package:noticeboard/services/deep_link/deep_link_service.dart';
 import '../../global/global_constants.dart';
 import '../../models/user_tokens.dart';
 import '../notifications/push_token_service.dart';
@@ -45,31 +41,7 @@ class AuthRepository {
       await _authService.initHandle();
       unawaited(PushTokenService.instance.register());
       if (initialNotice != null) {
-        try {
-          NoticeContent notice = await ApiService().fetchNoticeContent(
-            int.parse(initialNotice),
-          );
-          NoticeIntro noticeIntro = NoticeIntro(
-            id: notice.id,
-            title: notice.title,
-            dateCreated: notice.dateCreated,
-            department: notice.department,
-            read: notice.read,
-            starred: notice.starred,
-          );
-          // This is to let the list_notices_bloc mark read sink no to not call update UI func
-          noticeIntro.fromDeepLink = true;
-          //If notice is accessed via deeplink , then also state should be marked as read
-          final ListNoticesBloc listNoticesBloc = ListNoticesBloc();
-          listNoticesBloc.markReadSink.add(noticeIntro);
-          navigatorKey.currentState!.pushNamed(
-            noticeDetailRoute,
-            arguments: noticeIntro,
-          );
-        } catch (e) {
-          showGenericError();
-          navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
-        }
+        await DeepLinkService.openNotice(initialNotice, goHomeOnError: true);
       } else {
         navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
       }
