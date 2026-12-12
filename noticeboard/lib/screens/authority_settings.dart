@@ -55,7 +55,11 @@ class _AuthoritySettingsState extends State<AuthoritySettings>
       appBar: AppBar(
         elevation: 0,
         backgroundColor: globalWhiteColor,
-        automaticallyImplyLeading: false,
+        leadingWidth: 40.0,
+        leading: IconButton(
+          icon: screenPopIcon(Colors.black),
+          onPressed: () => navigatorKey.currentState!.pop(),
+        ),
         title: authoritySettingsHeading,
       ),
       body: StreamBuilder<AuthoritySettingsState>(

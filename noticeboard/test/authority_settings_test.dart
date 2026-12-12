@@ -7,7 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:noticeboard/bloc/authority_settings_bloc.dart';
+import 'package:noticeboard/bloc/profile_bloc.dart';
+import 'package:noticeboard/enum/profile_enum.dart';
 import 'package:noticeboard/global/global_constants.dart';
+import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/screens/authority_settings.dart';
 import 'package:noticeboard/services/notifications/push_permission.dart';
 
@@ -140,6 +143,29 @@ void main() {
     await tester.tap(switchOf(slug));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the profile menu opens it, and back returns there',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      navigatorKey: navigatorKey,
+      home: const Text('profile'),
+      onGenerateRoute: (settings) => MaterialPageRoute(
+          builder: (_) => settings.name == authoritySettingsRoute
+              ? AuthoritySettings(
+                  bloc: AuthoritySettingsBloc(
+                      permission: permission, onSaveFailed: () {}))
+              : Text(settings.name!)),
+    ));
+    await http.runWithClient(() async {
+      ProfileBloc().eventSink.add(ProfileEvents.notificationSettingsEvent);
+      await tester.pumpAndSettle();
+      expect(find.text('Notification settings'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.keyboard_arrow_left));
+      await tester.pumpAndSettle();
+      expect(find.text('profile'), findsOneWidget);
+    }, () => MockClient(server.call));
+  });
 
   testWidgets('switching one authority on saves the whole tree',
       (tester) async {

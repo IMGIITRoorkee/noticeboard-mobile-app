@@ -5,7 +5,7 @@ var globalWhiteColor = Colors.white;
 var globalBlueColor = Color(0xFF5288da);
 
 Text authoritySettingsHeading = Text(
-  'Notifications',
+  'Notification settings',
   style: TextStyle(
       fontSize: 18.0, fontWeight: FontWeight.w700, color: globalBlueColor),
 );
