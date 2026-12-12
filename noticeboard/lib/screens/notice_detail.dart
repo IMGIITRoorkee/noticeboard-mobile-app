@@ -11,6 +11,7 @@ import '../models/notice_intro.dart';
 import 'package:flutter/material.dart';
 import '../bloc/notice_content_bloc.dart';
 import '../global/global_functions.dart';
+import '../styles/app_colors.dart';
 import '../styles/notice_detail_consts.dart';
 
 // ignore: must_be_immutable
@@ -64,6 +65,16 @@ class _NoticeDetailState extends State<NoticeDetail> {
     super.dispose();
   }
 
+  // Nothing underneath (e.g. opened from a link before home loaded): go home.
+  void goBack() {
+    final NavigatorState nav = navigatorKey.currentState!;
+    if (nav.canPop()) {
+      nav.pop();
+    } else {
+      nav.pushReplacementNamed(bottomNavigationRoute);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     double _width = MediaQuery.of(context).size.width;
@@ -74,16 +85,9 @@ class _NoticeDetailState extends State<NoticeDetail> {
           leadingWidth: 30.0,
           leading: IconButton(
             icon: screenPopIcon(Colors.white),
-            onPressed: () {
-              if (previousRoute == launchingRoute) {
-                navigatorKey.currentState!
-                    .pushReplacementNamed(bottomNavigationRoute);
-              } else {
-                navigatorKey.currentState!.pop();
-              }
-            },
+            onPressed: goBack,
           ),
-          backgroundColor: globalBlueColor,
+          backgroundColor: context.colors.bar,
           centerTitle: false,
           title: Text(
             widget.noticeIntro!.department!,
@@ -93,16 +97,11 @@ class _NoticeDetailState extends State<NoticeDetail> {
         ),
         body: PopScope(
               canPop: false,
-              onPopInvoked: (didPop) async {
+              onPopInvokedWithResult: (didPop, result) {
                 if (didPop) {
                   return;
                 }
-                if (previousRoute == launchingRoute) {
-                  navigatorKey.currentState!
-                      .pushReplacementNamed(bottomNavigationRoute);
-                } else {
-                  navigatorKey.currentState!.pop();
-                }
+                goBack();
               },
               child: Container(
                 width: _width,
@@ -121,7 +120,7 @@ class _NoticeDetailState extends State<NoticeDetail> {
   Expanded buildNoticeContent(double width) {
     return Expanded(
       child: Container(
-        color: Colors.white,
+        color: context.colors.background,
         width: width,
         child: Center(
           child: StreamBuilder(
@@ -155,10 +154,11 @@ class _NoticeDetailState extends State<NoticeDetail> {
               height: auto;
               max-width: 100%;
             }
+            ${context.isDark ? darkNoticeCss : ''}
           </style>
         </head>
         <body>
-          $originalHtml
+          <div class="notice">$originalHtml</div>
         </body>
       </html>
     """;
@@ -194,6 +194,7 @@ Container buildContent(AsyncSnapshot snapshot) {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setPlatformNavigationDelegate(delegate)
       ..enableZoom(true)
+      ..setBackgroundColor(context.colors.background)
       ..loadHtmlString(modifiedHtml);
 
     return Container(
@@ -202,7 +203,7 @@ Container buildContent(AsyncSnapshot snapshot) {
 
   Container buildNoticeIntro(double _width) {
     return Container(
-      color: globalLightBlueColor,
+      color: context.colors.tint,
       width: _width,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 20.0),

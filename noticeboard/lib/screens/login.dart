@@ -3,6 +3,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:noticeboard/enum/login_enum.dart';
 import 'package:noticeboard/global/password_field.dart';
 import '../bloc/login_bloc.dart';
+import '../styles/app_colors.dart';
 import '../styles/login_constants.dart';
 import '../global/global_functions.dart';
 
@@ -31,7 +32,7 @@ class _LoginState extends State<Login> {
     final double _width = MediaQuery.of(context).size.width;
     final double _height = MediaQuery.of(context).size.height;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.background,
       body: StreamBuilder<LoginState>(
           initialData: LoginState.initLogin,
           stream: _loginBloc.progressStream,

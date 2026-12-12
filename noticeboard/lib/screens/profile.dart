@@ -5,6 +5,7 @@ import 'package:noticeboard/global/global_constants.dart';
 import 'package:noticeboard/global/global_functions.dart';
 import 'package:noticeboard/models/user_profile.dart';
 import 'package:noticeboard/routes/routing_constants.dart';
+import '../styles/app_colors.dart';
 import '../styles/profile_constants.dart';
 import '../bloc/profile_bloc.dart';
 import '../enum/profile_enum.dart';
@@ -37,16 +38,16 @@ class _ProfileState extends State<Profile> {
     final double _height = MediaQuery.of(context).size.height;
 
     return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colors.background,
         appBar: AppBar(
           leading: IconButton(
-            icon: screenPopIcon(Colors.black),
+            icon: screenPopIcon(context.colors.text),
             onPressed: () {
               previousRoute = profileRoute;
               navigatorKey.currentState!.pop(context);
             },
           ),
-          backgroundColor: globalWhiteColor,
+          backgroundColor: context.colors.background,
           elevation: 0,
         ),
         body: SingleChildScrollView(
@@ -118,6 +119,8 @@ class _ProfileState extends State<Profile> {
                       notificationSettingsIcon,
                       'Notification settings',
                       ProfileEvents.notificationSettingsEvent),
+                  sizedBox(20.0),
+                  buildMenuItem(themeIcon, 'Theme', ProfileEvents.themeEvent),
                   sizedBox(20.0),
                   buildMenuItem(
                       aboutUsIcon, "About us", ProfileEvents.aboutUsEvent),

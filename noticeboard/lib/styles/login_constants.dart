@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
 Icon visibilityOnIcon = Icon(Icons.visibility);
 Icon visibilityOffIcon = Icon(Icons.visibility_off);
@@ -76,7 +77,7 @@ Widget lotsOfLove(BuildContext context, double _width) {
       Text(
         "Made With ",
         style: TextStyle(
-          color: Colors.black54,
+          color: context.colors.mutedText,
         ),
       ),
       Icon(
@@ -86,7 +87,7 @@ Widget lotsOfLove(BuildContext context, double _width) {
       Text(
         " by IMG",
         style: TextStyle(
-          color: Colors.black54,
+          color: context.colors.mutedText,
         ),
       ),
     ],

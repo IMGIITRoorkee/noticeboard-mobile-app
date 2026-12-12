@@ -3,5 +3,6 @@ enum ProfileEvents {
   bookmarksEvent,
   feedbackEvent,
   notificationSettingsEvent,
+  themeEvent,
   aboutUsEvent
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
+import 'package:noticeboard/global/global_functions.dart';
+import 'package:noticeboard/styles/app_colors.dart';
 
 class PasswordField extends StatefulWidget {
   final String fieldName;
@@ -35,7 +37,7 @@ class _PasswordFieldState extends State<PasswordField> {
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           filled: true,
-          fillColor: Colors.grey[200],
+          fillColor: context.colors.field,
           contentPadding: EdgeInsets.all(8.0),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(5),
@@ -47,7 +49,7 @@ class _PasswordFieldState extends State<PasswordField> {
             icon: Icon(
               // Based on passwordVisible state choose the icon
               _passwordVisible ? Icons.visibility : Icons.visibility_off,
-              color: Theme.of(context).primaryColorDark,
+              color: globalBlue,
             ),
             onPressed: () {
               // Update the state i.e. toogle the state of passwordVisible variable

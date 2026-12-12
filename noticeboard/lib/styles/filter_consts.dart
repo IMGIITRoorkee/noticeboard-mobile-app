@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:noticeboard/global/global_functions.dart';
+import 'app_colors.dart';
 
-var globalLightBlueColor = Color(0xFFedf4ff);
-var globalWhiteColor = Colors.white;
 var globalBlueColor = Color(0xFF5288da);
 
-Divider mainFilterDivider = Divider(
-  color: Colors.black,
+Divider mainFilterDivider(BuildContext context) => Divider(
+  color: context.colors.divider,
   height: 10.0,
   thickness: 0.2,
 );
 
-Divider filterDivider = Divider(
+Divider filterDivider(BuildContext context) => Divider(
   thickness: 0.2,
   height: 7.0,
-  color: Colors.black,
+  color: context.colors.divider,
 );
 
-Divider categoryDivider = Divider(
-  color: Colors.black,
+Divider categoryDivider(BuildContext context) => Divider(
+  color: context.colors.divider,
   height: 20.0,
   thickness: 0.2,
 );
@@ -38,8 +37,7 @@ Text clearAllHeading = Text(
 );
 
 Text selectFiltersHeading = Text('Select Filters',
-    style: TextStyle(
-        color: Colors.black, fontWeight: FontWeight.w400, fontSize: 16.0));
+    style: TextStyle(fontWeight: FontWeight.w400, fontSize: 16.0));
 
 Text resetDate =
     Text('Reset Date filter', style: TextStyle(color: Colors.grey[500]));

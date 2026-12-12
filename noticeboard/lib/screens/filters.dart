@@ -3,6 +3,7 @@ import 'package:noticeboard/enum/filter_enum.dart';
 import 'package:noticeboard/models/filters_list.dart';
 import '../bloc/filters_bloc.dart';
 import 'package:date_format/date_format.dart';
+import '../styles/app_colors.dart';
 import '../styles/filter_consts.dart';
 import '../global/global_functions.dart';
 
@@ -39,12 +40,12 @@ class _FiltersState extends State<Filters> {
     return Container(
       child: Column(children: [
         Container(
-          color: Colors.white,
+          color: context.colors.background,
           child: Row(
             children: [
               IconButton(
                 icon: Icon(Icons.clear),
-                color: Colors.black,
+                color: context.colors.text,
                 onPressed: widget.onCancel,
               ),
               Expanded(
@@ -118,7 +119,7 @@ class _FiltersState extends State<Filters> {
         stream: _filtersBloc.globalSelectionStream,
         builder: (context, globalSelectionStream) {
           return Container(
-            color: globalWhiteColor,
+            color: context.colors.background,
             padding: EdgeInsets.only(top: 6.0, bottom: 5.0, right: 5.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +150,7 @@ class _FiltersState extends State<Filters> {
                     )
                   ],
                 ),
-                mainFilterDivider,
+                mainFilterDivider(context),
                 Expanded(
                   child: Container(
                     child: ListView.separated(
@@ -183,7 +184,7 @@ class _FiltersState extends State<Filters> {
                                 )
                               ],
                             ),
-                        separatorBuilder: (context, index) => filterDivider,
+                        separatorBuilder: (context, index) => filterDivider(context),
                         itemCount: category.bannerList!.length),
                   ),
                 )
@@ -202,7 +203,7 @@ class _FiltersState extends State<Filters> {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: height * 0.8),
           child: Container(
-            color: globalLightBlueColor,
+            color: context.colors.tint,
             padding: const EdgeInsets.only(bottom: 10),
             child: StreamBuilder<int?>(
               initialData: 0,
@@ -226,7 +227,7 @@ class _FiltersState extends State<Filters> {
                         ],
                       ),
                     ),
-                    categoryDivider,
+                    categoryDivider(context),
                     buildCategoryItem(
                       width: width,
                       index: 0,
@@ -257,7 +258,7 @@ class _FiltersState extends State<Filters> {
                       selectedIndex: categoryIndexStream.data,
                       categoryName: 'Departments',
                     ),
-                    categoryDivider,
+                    categoryDivider(context),
                     GestureDetector(
                       behavior: HitTestBehavior.translucent,
                       onTap: _filtersBloc.pushImportantNotices,
@@ -286,7 +287,7 @@ class _FiltersState extends State<Filters> {
                         ),
                       ),
                     ),
-                    categoryDivider,
+                    categoryDivider(context),
                     StreamBuilder<DateTimeRange?>(
                       stream: _filtersBloc.dateRangeStream,
                       builder: (context, snapshot) {
@@ -353,7 +354,7 @@ class _FiltersState extends State<Filters> {
       },
       child: Container(
         width: width,
-        color: selectedIndex == index ? globalWhiteColor : globalLightBlueColor,
+        color: selectedIndex == index ? context.colors.background : context.colors.tint,
         padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 15.0),
         child: StreamBuilder<Object?>(
           stream: _filtersBloc.selectedCatStream,
@@ -383,7 +384,7 @@ class _FiltersState extends State<Filters> {
         valueListenable: isFilterSelected,
         builder: (BuildContext context, value, Widget? child) {
           return Container(
-            color: isFilterSelected.value ? globalBlue : Color(0xFFD5E1F4),
+            color: isFilterSelected.value ? globalBlue : context.colors.disabledButton,
             child: Column(
               children: [
                 SizedBox(
@@ -395,7 +396,7 @@ class _FiltersState extends State<Filters> {
                     style: TextStyle(
                       color: isFilterSelected.value
                           ? Colors.white
-                          : Color(0xFF797F89),
+                          : context.colors.disabledButtonText,
                       fontSize: 16.0,
                       fontWeight: FontWeight.w400,
                     ),
