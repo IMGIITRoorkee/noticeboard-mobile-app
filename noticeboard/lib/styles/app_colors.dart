@@ -19,6 +19,11 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color disabledButton;
   final Color disabledButtonText;
 
+  /// The bottom navigation and the app bar of a notice.
+  final Color bar;
+  final Color barSelected;
+  final Color barUnselected;
+
   const AppColors._({
     required this.background,
     required this.tint,
@@ -33,6 +38,9 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.shimmerHighlight,
     required this.disabledButton,
     required this.disabledButtonText,
+    required this.bar,
+    required this.barSelected,
+    required this.barUnselected,
   });
 
   static const AppColors light = AppColors._(
@@ -49,6 +57,9 @@ class AppColors extends ThemeExtension<AppColors> {
     shimmerHighlight: Color(0xFFEEEEEE),
     disabledButton: Color(0xFFD5E1F4),
     disabledButtonText: Color(0xFF797F89),
+    bar: Color(0xFF5288da),
+    barSelected: Color(0xFFFFFFFF),
+    barUnselected: Color(0xFFD4D4D4),
   );
 
   static const AppColors dark = AppColors._(
@@ -65,6 +76,9 @@ class AppColors extends ThemeExtension<AppColors> {
     shimmerHighlight: Color(0xFF3A3A3A),
     disabledButton: Color(0xFF26303F),
     disabledButtonText: Color(0xFF8A919B),
+    bar: Color(0xFF1E1E1E),
+    barSelected: Color(0xFF6FA0E8),
+    barUnselected: Color(0xFF999999),
   );
 
   @override

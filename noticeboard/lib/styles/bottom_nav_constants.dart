@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 
-var globalBlueColor = Color(0xFF5288da);
-var globalWhiteColor = Colors.white;
-
 BottomNavigationBarItem instituteNoticesBottomItem = BottomNavigationBarItem(
   icon: Icon(Icons.account_balance),
   label: 'Institute Notices',

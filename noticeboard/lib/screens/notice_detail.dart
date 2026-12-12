@@ -87,7 +87,7 @@ class _NoticeDetailState extends State<NoticeDetail> {
             icon: screenPopIcon(Colors.white),
             onPressed: goBack,
           ),
-          backgroundColor: globalBlueColor,
+          backgroundColor: context.colors.bar,
           centerTitle: false,
           title: Text(
             widget.noticeIntro!.department!,
