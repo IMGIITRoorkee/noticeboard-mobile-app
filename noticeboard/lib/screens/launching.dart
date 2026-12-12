@@ -36,7 +36,8 @@ class _LauncherState extends State<Launcher> {
       await _authRepository.checkIfAlreadySignedIn(noticeFromLink);
     } catch (e) {
       showGenericError();
-      logout();
+      // Being offline also ends up here, so the session is left in place
+      navigatorKey.currentState!.pushNamed(loginRoute);
     }
   }
 
@@ -96,11 +97,6 @@ class _LauncherState extends State<Launcher> {
     });
     return null;
     // NOTE: Don't forget to call _sub.cancel() in dispose()
-  }
-
-  Future logout() async {
-    await _authRepository.logout();
-    navigatorKey.currentState!.pushNamed(loginRoute);
   }
 
   @override
