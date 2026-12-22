@@ -140,7 +140,7 @@ Future<CategoryPick?> showCategorySheet(BuildContext context,
     List<Category> categories, GlobalSelection? selected,
     {List<String> specials = const [],
     String? special,
-    Map<String, String> blockedSpecials = const {}}) {
+    Set<String> blockedSpecials = const {}}) {
   return showModalBottomSheet<CategoryPick>(
     context: context,
     isScrollControlled: true,
@@ -160,8 +160,8 @@ class _CategorySheet extends StatefulWidget {
   final GlobalSelection? selected;
   final List<String> specials;
   final String? special;
-  // Special -> the filter it can't be mixed with, e.g. {'Expired': 'Date'}
-  final Map<String, String> blockedSpecials;
+  // Specials greyed out, e.g. {'Expired'} when a date is set
+  final Set<String> blockedSpecials;
   _CategorySheet(
       {required this.categories,
       this.selected,
@@ -238,12 +238,8 @@ class _CategorySheetState extends State<_CategorySheet> {
         for (String name in widget.specials) ...[
           Divider(height: 1.0),
           ListTile(
-            enabled: !widget.blockedSpecials.containsKey(name),
+            enabled: !widget.blockedSpecials.contains(name),
             title: Text(name),
-            subtitle: widget.blockedSpecials.containsKey(name)
-                ? Text(
-                    "Can't be combined with ${widget.blockedSpecials[name]} yet")
-                : null,
             trailing: name == widget.special
                 ? Icon(Icons.check, color: globalBlueColor)
                 : null,

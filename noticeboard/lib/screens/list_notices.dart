@@ -154,7 +154,7 @@ class _ListNoticesState extends State<ListNotices> {
         context, _categories!, _category,
         specials: _inCategory,
         special: _only,
-        blockedSpecials: _dates != null ? {'Expired': 'Date'} : const {});
+        blockedSpecials: _dates != null ? {'Expired'} : const {});
     if (picked == null) return;
     setState(() {
       _category = picked.banner;
