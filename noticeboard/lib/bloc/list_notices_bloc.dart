@@ -400,23 +400,20 @@ class ListNoticesBloc {
   }
 
   void applySearchFilters(FilterResult? value) async {
-    page = 1;
-    hasMore = true;
-    lazyLoad = false;
-    isLoading = false;
     toggleVisibility();
+    setSearchFilter(value);
+  }
+
+  // Used by the search chips; null clears the filter.
+  void setSearchFilter(FilterResult? value, {bool refetch = true}) {
     if (value != null) {
       filterResult = value;
       dynamicFetch = DynamicFetch.fetchSearchFilteredResults;
-      dynamicFetchNotices();
     } else {
       dynamicFetch = listNoticeMetaData!.dynamicFetch;
-      dynamicFetchNotices();
     }
-    if (dynamicFetch == DynamicFetch.fetchSearchFilteredResults)
-      _filterActiveSink.add(true);
-    else
-      _filterActiveSink.add(false);
+    _filterActiveSink.add(value != null);
+    if (refetch) searchHandler();
   }
 
   void applyFilters(FilterResult? value) async {
