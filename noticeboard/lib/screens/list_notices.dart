@@ -10,11 +10,15 @@ import 'package:noticeboard/models/notice_intro.dart';
 import 'package:noticeboard/models/paginated_info.dart';
 import 'package:noticeboard/services/auth/auth_repository.dart';
 import '../enum/list_notices_enum.dart';
+import '../enum/sort_mode_enum.dart';
 import '../bloc/list_notices_bloc.dart';
 import '../global/global_constants.dart';
 import '../global/global_functions.dart';
 import 'package:focused_menu/focused_menu.dart';
 import 'filters.dart';
+import 'search_filter_chips.dart';
+import '../repository/filters_repository.dart';
+import 'package:date_format/date_format.dart';
 import '../styles/list_notices_consts.dart';
 
 class ListNotices extends StatefulWidget {
@@ -29,6 +33,7 @@ class _ListNoticesState extends State<ListNotices> {
   final AuthRepository _authRepository = AuthRepository();
   final NoticeDetailBloc _noticeDetailBloc = NoticeDetailBloc();
   TextEditingController? _controller;
+  bool _hasQuery = false; // sort buttons show only with a query
 
   @override
   void initState() {
@@ -53,10 +58,154 @@ class _ListNoticesState extends State<ListNotices> {
 
   _handleQueryChanges() {
     _listNoticesBloc.querySink.add(_controller!.text);
+    bool hasQuery = _controller!.text.trim().isNotEmpty;
+    if (hasQuery != _hasQuery) setState(() => _hasQuery = hasQuery);
   }
 
   void clearSearch() {
     _controller!.clear();
+    _listNoticesBloc.resetSortMode();
+    if (_category != null || _dates != null || _only != null) {
+      setState(() {
+        _category = null;
+        _dates = null;
+        _dateLabel = null;
+        _only = null;
+      });
+      _listNoticesBloc.setSearchFilter(null, refetch: false);
+    }
+  }
+
+  // Search chips: same endpoints the filter panel builds.
+  GlobalSelection? _category;
+  DateTimeRange? _dates;
+  String? _dateLabel;
+  List<Category>? _categories;
+  // Backend can't mix these with Category/Date or each other, so one at a time.
+  // Important and Expired live in the Category sheet; Bookmarked is its own chip.
+  static const List<String> _inCategory = ['Important', 'Expired'];
+  static const Map<String, String> _onlyEndpoints = {
+    'Important': 'api/noticeboard/new/?important=true',
+    'Expired': 'api/noticeboard/old/?expired=true',
+    'Bookmarked': 'api/noticeboard/star_filter_view/?starred=true',
+  };
+  String? _only;
+  bool get _expired => _only == 'Expired';
+
+  bool get _rangeOrCategory => _category != null || _dates != null;
+
+  void _blocked(String msg) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  void _toggleOnly(String name) {
+    if (_only != null && _only != name)
+      return _blocked('Turn off $_only to use $name');
+    if (_rangeOrCategory)
+      return _blocked('$name can\'t be combined with Category or Date yet');
+    setState(() => _only = _only == name ? null : name);
+    _applyChipFilters();
+  }
+
+  void _applyChipFilters() {
+    String? range;
+    if (_dates != null) {
+      String s = formatDate(_dates!.start, [yyyy, '-', mm, '-', dd]);
+      String e = formatDate(_dates!.end, [yyyy, '-', mm, '-', dd]);
+      range = 'api/noticeboard/date_filter_view/?start=$s&end=$e';
+    }
+    if (_only == 'Important' && range != null) {
+      _listNoticesBloc
+          .setSearchFilter(FilterResult(endpoint: range + '&important=true'));
+      return;
+    }
+    if (_only != null) {
+      _listNoticesBloc
+          .setSearchFilter(FilterResult(endpoint: _onlyEndpoints[_only!]));
+      return;
+    }
+    FilterResult? result;
+    if (_category != null) {
+      String slug = _category!.globalSlug!;
+      result = FilterResult(
+          endpoint: range == null
+              ? slug
+              : range + '&' + slug.substring(slug.indexOf('?') + 1),
+          label: _category!.display);
+    } else if (range != null) {
+      result = FilterResult(endpoint: range);
+    }
+    _listNoticesBloc.setSearchFilter(result);
+  }
+
+  Future<void> _pickCategory() async {
+    if (_only == 'Bookmarked')
+      return _blocked('Bookmarked can\'t be combined with Category yet');
+    try {
+      _categories ??= await FiltersRepository().fetchAllFilters();
+    } catch (e) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Couldn't load categories")));
+      return;
+    }
+    CategoryPick? picked = await showCategorySheet(
+        context, _categories!, _category,
+        specials: _inCategory,
+        special: _only,
+        blockedSpecials: _dates != null ? {'Expired'} : const {});
+    if (picked == null) return;
+    setState(() {
+      _category = picked.banner;
+      _only = picked.special;
+    });
+    _applyChipFilters();
+  }
+
+  Future<void> _pickDate() async {
+    if (_only != null && _only != 'Important')
+      return _blocked('$_only can\'t be combined with Date yet');
+    DateChoice? choice = await showDateSheet(context, _dateLabel);
+    if (choice == null) return;
+    DateTime now = DateTime.now();
+    DateTimeRange? range;
+    String label = choice.label;
+    if (choice.days != null) {
+      range = DateTimeRange(
+          start: now.subtract(Duration(days: choice.days!)), end: now);
+    } else {
+      range = await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(now.year - 3),
+          lastDate: now,
+          initialDateRange: _dates);
+      if (range == null) return;
+      label = formatDate(range.start, [d, ' ', M]) +
+          ' – ' +
+          formatDate(range.end, [d, ' ', M]);
+    }
+    setState(() {
+      _dates = range;
+      _dateLabel = label;
+    });
+    _applyChipFilters();
+  }
+
+  void _clearCategory() {
+    setState(() {
+      _category = null;
+      if (_inCategory.contains(_only)) _only = null;
+    });
+    _applyChipFilters();
+  }
+
+  void _clearDate() {
+    setState(() {
+      _dates = null;
+      _dateLabel = null;
+    });
+    _applyChipFilters();
   }
 
   @override
@@ -97,7 +246,8 @@ class _ListNoticesState extends State<ListNotices> {
 
   PreferredSize buildSearchBar(BuildContext context) {
     return PreferredSize(
-      preferredSize: Size.fromHeight(65),
+      preferredSize:
+          Size.fromHeight(!_hasQuery ? 73 : 117),
       child: SafeArea(
         child: Container(
           margin: EdgeInsets.only(bottom: 5.0),
@@ -108,64 +258,58 @@ class _ListNoticesState extends State<ListNotices> {
                 offset: Offset(0.0, 0.30))
           ], color: Colors.white),
           padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: Colors.black,
-                  ),
-                  onPressed: () {
-                    navigatorKey.currentState!.pop();
-                  }),
-              Expanded(
-                child: TextField(
-                  onSubmitted: (String val) {
-                    _listNoticesBloc.searchHandler();
-                  },
-                  controller: _controller,
-                  keyboardType: TextInputType.name,
-                  decoration: new InputDecoration(
-                    border: InputBorder.none,
-                    suffixIcon: StreamBuilder<Object>(
-                        stream: _listNoticesBloc.isSearchingStream,
-                        initialData: false,
-                        builder: (context, snapshot) {
-                          if (snapshot.data as bool) {
-                            return IconButton(
-                              icon: Icon(
-                                Icons.clear,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: Colors.black,
+                      ),
+                      onPressed: () {
+                        navigatorKey.currentState!.pop();
+                      }),
+                  Expanded(
+                    child: TextField(
+                      onSubmitted: (String val) {
+                        _listNoticesBloc.searchHandler();
+                      },
+                      controller: _controller,
+                      keyboardType: TextInputType.name,
+                      decoration: new InputDecoration(
+                        border: InputBorder.none,
+                        suffixIcon: StreamBuilder<Object>(
+                            stream: _listNoticesBloc.isSearchingStream,
+                            initialData: false,
+                            builder: (context, snapshot) {
+                              if (snapshot.data as bool) {
+                                return IconButton(
+                                  icon: Icon(
+                                    Icons.clear,
+                                    color: Color(0xFF5288da),
+                                  ),
+                                  onPressed: clearSearch,
+                                );
+                              }
+                              return Icon(
+                                Icons.search,
                                 color: Color(0xFF5288da),
-                              ),
-                              onPressed: clearSearch,
-                            );
-                          }
-                          return Icon(
-                            Icons.search,
-                            color: Color(0xFF5288da),
-                          );
-                        }),
-                    filled: true,
-                    fillColor: Color(0xFFedf4ff),
-                    hintText: 'Search all notices',
+                              );
+                            }),
+                        filled: true,
+                        fillColor: Color(0xFFedf4ff),
+                        hintText: 'Search all notices',
+                      ),
+                    ),
                   ),
-                ),
+                  // Filter icon gives way to the chips below.
+                  SizedBox(width: 16.0),
+                ],
               ),
-              SizedBox(
-                width: 10.0,
-              ),
-              IconButton(
-                icon: StreamBuilder<bool?>(
-                    stream: _listNoticesBloc.filterActiveStream,
-                    initialData: false,
-                    builder: (context, snapshot) {
-                      return buildSearchFilterActive(snapshot.data!);
-                    }),
-                onPressed: () {
-                  _listNoticesBloc.toggleVisibility();
-                },
-              )
+              if (_hasQuery) buildChipRow(),
             ],
           ),
         ),
@@ -182,17 +326,6 @@ class _ListNoticesState extends State<ListNotices> {
             onPressed: () {
               _listNoticesBloc.pushSearch();
             }),
-        IconButton(
-          icon: StreamBuilder<bool?>(
-              stream: _listNoticesBloc.filterActiveStream,
-              initialData: false,
-              builder: (context, snapshot) {
-                return buildFilterActive(snapshot.data!);
-              }),
-          onPressed: () {
-            _listNoticesBloc.toggleVisibility();
-          },
-        )
       ],
       backgroundColor: globalWhiteColor,
       title: appHeading,
@@ -362,6 +495,88 @@ class _ListNoticesState extends State<ListNotices> {
         ]),
       ),
     );
+  }
+
+  Widget buildChipRow() {
+    return Container(
+      height: 34.0,
+      margin: EdgeInsets.only(top: 10.0),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 16.0),
+        children: [
+          Padding(
+              padding: const EdgeInsets.only(right: 8.0),
+              child: buildSortPill()),
+          SearchChip(
+              label: _category?.display?.replaceAll(' Department', '') ??
+                  (_inCategory.contains(_only) ? _only! : 'Category'),
+              active: _category != null || _inCategory.contains(_only),
+              enabled: _only != 'Bookmarked',
+              onTap: _pickCategory,
+              onClear: _clearCategory),
+          SearchChip(
+              label: _dateLabel ?? 'Date',
+              active: _dates != null,
+              enabled: _only == null || _only == 'Important',
+              onTap: _pickDate,
+              onClear: _clearDate),
+          SearchChip(
+              label: 'Bookmarked',
+              active: _only == 'Bookmarked',
+              toggle: true,
+              enabled: (_only == null || _only == 'Bookmarked') &&
+                  !_rangeOrCategory,
+              onTap: () => _toggleOnly('Bookmarked')),
+        ],
+      ),
+    );
+  }
+
+  Widget buildSortPill() {
+    return StreamBuilder<SortMode>(
+        stream: _listNoticesBloc.sortModeStream,
+        initialData: _listNoticesBloc.sortMode,
+        builder: (context, snapshot) {
+          SortMode current = snapshot.data!;
+          Color pillFg = _expired ? Color(0xFFB0B0B0) : globalBlueColor;
+          return PopupMenuButton<SortMode>(
+            enabled: !_expired,
+            initialValue: current,
+            onSelected: _listNoticesBloc.setSortMode,
+            itemBuilder: (context) => SortMode.values
+                .map((mode) => PopupMenuItem<SortMode>(
+                      value: mode,
+                      child: Row(
+                        children: [
+                          Expanded(child: Text(mode.label)),
+                          if (mode == current)
+                            Icon(Icons.check, size: 18, color: globalBlueColor),
+                        ],
+                      ),
+                    ))
+                .toList(),
+            child: Container(
+              padding: EdgeInsets.only(left: 14.0, right: 6.0),
+              height: 34.0,
+              decoration: BoxDecoration(
+                color: _expired ? Color(0xFFF1F1F1) : globalLightBlueColor,
+                borderRadius: BorderRadius.circular(17.0),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(current.label,
+                      style: TextStyle(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.w600,
+                          color: pillFg)),
+                  Icon(Icons.arrow_drop_down, color: pillFg),
+                ],
+              ),
+            ),
+          );
+        });
   }
 
   FutureBuilder buildProfilePic() {

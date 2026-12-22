@@ -64,6 +64,16 @@ class _NoticeDetailState extends State<NoticeDetail> {
     super.dispose();
   }
 
+  // Nothing underneath (e.g. opened from a link before home loaded): go home.
+  void goBack() {
+    final NavigatorState nav = navigatorKey.currentState!;
+    if (nav.canPop()) {
+      nav.pop();
+    } else {
+      nav.pushReplacementNamed(bottomNavigationRoute);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     double _width = MediaQuery.of(context).size.width;
@@ -74,14 +84,7 @@ class _NoticeDetailState extends State<NoticeDetail> {
           leadingWidth: 30.0,
           leading: IconButton(
             icon: screenPopIcon(Colors.white),
-            onPressed: () {
-              if (previousRoute == launchingRoute) {
-                navigatorKey.currentState!
-                    .pushReplacementNamed(bottomNavigationRoute);
-              } else {
-                navigatorKey.currentState!.pop();
-              }
-            },
+            onPressed: goBack,
           ),
           backgroundColor: globalBlueColor,
           centerTitle: false,
@@ -93,16 +96,11 @@ class _NoticeDetailState extends State<NoticeDetail> {
         ),
         body: PopScope(
               canPop: false,
-              onPopInvoked: (didPop) async {
+              onPopInvokedWithResult: (didPop, result) {
                 if (didPop) {
                   return;
                 }
-                if (previousRoute == launchingRoute) {
-                  navigatorKey.currentState!
-                      .pushReplacementNamed(bottomNavigationRoute);
-                } else {
-                  navigatorKey.currentState!.pop();
-                }
+                goBack();
               },
               child: Container(
                 width: _width,

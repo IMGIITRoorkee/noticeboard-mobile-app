@@ -7,6 +7,7 @@ import '../../services/endpoints/urls.dart';
 import '../../models/notice_content.dart';
 import '../../models/filters_list.dart';
 import '../../models/paginated_info.dart';
+import '../../enum/sort_mode_enum.dart';
 
 class ApiService {
   AuthService _authService = AuthService();
@@ -40,14 +41,24 @@ class ApiService {
     }
   }
 
-  Future<PaginatedInfo> fetchSearchResultsAll(int page, String keyword) async {
+  String _searchParams(String keyword, SortMode sortMode) {
+    return '&keyword=' +
+        Uri.encodeQueryComponent(keyword) +
+        '&sort=' +
+        sortMode.param;
+  }
+
+  Future<PaginatedInfo> fetchSearchResultsAll(
+      int page, String keyword, SortMode sortMode) async {
     try {
       AccessToken accessTokenObj =
           // await _authService.fetchAccessTokenFromRefresh();
           await _authService.fetchAccessToken();
       final http.Response allSearchResponse = await http.get(
-          Uri.parse(
-              BASE_URL + ALL_NOTICES + page.toString() + '&keyword=$keyword'),
+          Uri.parse(BASE_URL +
+              ALL_NOTICES +
+              page.toString() +
+              _searchParams(keyword, sortMode)),
           headers: {
             AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
           });
@@ -71,7 +82,7 @@ class ApiService {
   }
 
   Future<PaginatedInfo> fetchSearchFilteredResults(
-      String endpoint, int page, String keyword) async {
+      String endpoint, int page, String keyword, SortMode sortMode) async {
     try {
       AccessToken accessTokenObj =
           // await _authService.fetchAccessTokenFromRefresh();
@@ -80,7 +91,7 @@ class ApiService {
           Uri.parse(BASE_URL +
               endpoint +
               '&page=${page.toString()}' +
-              '&keyword=$keyword'),
+              _searchParams(keyword, sortMode)),
           headers: {
             AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
           });
