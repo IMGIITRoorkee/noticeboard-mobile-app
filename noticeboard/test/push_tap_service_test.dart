@@ -146,6 +146,19 @@ void main() {
     });
   });
 
+  testWidgets('a tap during the launch opens after it', (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      await service.initialNoticeId();
+      taps.add(push(id: '43'));
+      await tester.pumpAndSettle();
+      expect(find.text('/'), findsOneWidget);
+
+      service.listen();
+      await tester.pumpAndSettle();
+      expect(find.text('notice 43'), findsOneWidget);
+    });
+  });
+
   testWidgets('a tap while logged out opens the notice after login, once',
       (tester) async {
     await inApp(tester, loggedIn: false, () async {

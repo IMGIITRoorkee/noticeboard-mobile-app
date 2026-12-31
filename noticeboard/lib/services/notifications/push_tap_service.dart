@@ -33,6 +33,8 @@ class PushTapService {
   Future<String?> initialNoticeId() async {
     try {
       final RemoteMessage? message = await _initialMessage();
+      // Paused until listen(), so that a tap during a slow launch is not lost
+      _tapSubscription ??= _listenToTaps()..pause();
       return message == null ? null : noticeIdFromData(message.data);
     } catch (e) {
       log('Push tap: could not read the launching push: $e');
@@ -42,12 +44,16 @@ class PushTapService {
 
   /// Pushes tapped or received while the app is running.
   void listen() {
-    _tapSubscription ??= _taps().listen((message) async {
-      final String? id = noticeIdFromData(message.data);
-      if (id != null) await DeepLinkService.openWhileRunning(id);
-    });
+    _tapSubscription ??= _listenToTaps();
+    _tapSubscription!.resume();
     _foregroundSubscription ??= _foregroundMessages().listen(_showBanner);
   }
+
+  StreamSubscription<RemoteMessage> _listenToTaps() =>
+      _taps().listen((message) async {
+        final String? id = noticeIdFromData(message.data);
+        if (id != null) await DeepLinkService.openWhileRunning(id);
+      });
 
   Future<void> cancel() async {
     await _tapSubscription?.cancel();
