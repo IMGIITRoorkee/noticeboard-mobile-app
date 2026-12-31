@@ -81,7 +81,9 @@ void main() {
                     : settings.name!)));
       },
     ));
-    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(navigatorKey.currentState!.canPop(), isTrue,
+        reason: 'the launch screen has no fixed wait');
     await tester.pumpAndSettle();
   }
 
