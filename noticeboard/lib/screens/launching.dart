@@ -29,14 +29,10 @@ class _LauncherState extends State<Launcher> {
       await _authRepository.checkIfAlreadySignedIn();
     } catch (e) {
       showGenericError();
-      logout();
+      // Being offline also ends up here, so the session is left in place
+      navigatorKey.currentState!.pushNamed(loginRoute);
     }
     DeepLinkService.listen();
-  }
-
-  Future logout() async {
-    await _authRepository.logout();
-    navigatorKey.currentState!.pushNamed(loginRoute);
   }
 
   @override
