@@ -23,6 +23,7 @@ void main() {
   final messenger =
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
   String? launchLink;
+  Map<String, dynamic>? launchPush;
   late bool sessionExpired;
 
   final api = MockClient((request) async {
@@ -101,7 +102,9 @@ void main() {
     await Firebase.initializeApp();
     messenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/firebase_messaging'),
-        (_) async => {'token': 't'});
+        (call) async => call.method == 'Messaging#getInitialMessage'
+            ? launchPush
+            : {'token': 't'});
     messenger.setMockMethodCallHandler(
         const MethodChannel('com.llfbandit.app_links/messages'),
         (_) async => launchLink);
@@ -112,6 +115,7 @@ void main() {
   setUp(() {
     FlutterSecureStorage.setMockInitialValues({});
     launchLink = null;
+    launchPush = null;
     sessionExpired = false;
     DeepLinkService.pendingNoticeId = null;
   });
@@ -181,5 +185,16 @@ void main() {
             launchLink = '${_link}7';
             await launch(tester);
             expect(find.text('notice 7'), findsOneWidget);
+          }, () => api));
+
+  testWidgets(
+      'a push that launched the app opens its notice',
+      (tester) => http.runWithClient(() async {
+            FlutterSecureStorage.setMockInitialValues({'refreshToken': 'r'});
+            launchPush = {
+              'data': {'type': 'noticeboard_notice', 'noticeId': '6'}
+            };
+            await launch(tester);
+            expect(find.text('notice 6'), findsOneWidget);
           }, () => api));
 }
