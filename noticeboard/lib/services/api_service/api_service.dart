@@ -2,7 +2,7 @@ import '../../services/auth/auth_service.dart';
 import '../../models/notice_intro.dart';
 import '../../models/user_tokens.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import '../shared_http.dart' as http;
 import '../../services/endpoints/urls.dart';
 import '../../models/notice_content.dart';
 import '../../models/filters_list.dart';
