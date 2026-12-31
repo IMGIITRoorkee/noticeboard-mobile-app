@@ -5,7 +5,6 @@ import 'package:noticeboard/models/notice_intro.dart';
 import 'package:noticeboard/repository/profile_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:noticeboard/routes/routing_constants.dart';
-import 'package:noticeboard/services/endpoints/urls.dart';
 import '../enum/profile_enum.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -68,14 +67,8 @@ class ProfileBloc {
     }
   }
 
-  void notificationSettingsHandler() async {
-    const url = '${BASE_URL}settings/manage_notifications';
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    }
+  void notificationSettingsHandler() {
+    navigatorKey.currentState!.pushNamed(authoritySettingsRoute);
   }
 
   void aboutUsHandler() async {

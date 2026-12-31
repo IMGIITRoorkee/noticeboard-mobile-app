@@ -4,6 +4,8 @@ import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/services/deep_link/deep_link_service.dart';
 import '../../global/global_constants.dart';
 import '../../models/user_tokens.dart';
+import '../notifications/push_permission.dart';
+import '../notifications/push_token_service.dart';
 import 'auth_service.dart';
 import 'package:flutter/material.dart';
 import '../../models/user_profile.dart';
@@ -22,10 +24,11 @@ class AuthRepository {
       await _authService.storeRefreshToken(_refreshTokenObj);
       await _authService.initHandle();
       UserProfile userProfile = (await fetchUserProfile(context))!;
-      await _authService.registerNotificationToken();
       await _authService.storeProfile(userProfile);
+      unawaited(PushTokenService.instance.register());
       previousRoute = loginRoute;
       await DeepLinkService.openPendingOrHome();
+      unawaited(PushPermission().askFollowersOnce());
     } catch (e) {
       throw Exception(e);
     }
@@ -37,7 +40,9 @@ class AuthRepository {
     log(previousRoute);
     if (refreshToken.refreshToken != null) {
       await _authService.initHandle();
+      unawaited(PushTokenService.instance.register());
       await DeepLinkService.openPendingOrHome();
+      unawaited(PushPermission().askFollowersOnce());
     } else {
       navigatorKey.currentState!.pushNamed(loginRoute);
     }
@@ -58,10 +63,9 @@ class AuthRepository {
   }
 
   Future logout() async {
-    try {
-      await _authService.deRegisterNotificationToken();
-      await _authService.deleteRefreshToken();
-    } catch (e) {}
+    await PushTokenService.instance.deregister();
+    await _authService.clearSession();
+    unawaited(PushTokenService.instance.dropToken());
   }
 
   Future<UserProfile> fetchProfileFromStorage() async {
