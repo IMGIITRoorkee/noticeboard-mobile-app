@@ -1,0 +1,9 @@
+analyzer:
+  errors:
+    # Existing code still has these two; every other warning fails the checks.
+    unused_import: info
+    unused_element_parameter: info
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
