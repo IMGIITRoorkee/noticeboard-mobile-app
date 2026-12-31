@@ -269,7 +269,6 @@ class _CategorySheetState extends State<_CategorySheet> {
               context,
               CategoryPick(
                   banner: GlobalSelection(
-                      globalDisplayName: group.mainDisplay,
                       globalSlug: slug,
                       display: text))),
         );

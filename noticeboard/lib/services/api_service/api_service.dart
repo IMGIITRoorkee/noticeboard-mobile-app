@@ -223,34 +223,6 @@ class ApiService {
     }
   }
 
-  Future<PaginatedInfo> fetchFilteredNotices(String endpoint, int page) async {
-    try {
-      AccessToken accessTokenObj =
-          //     await _authService.fetchAccessTokenFromRefresh();
-          await _authService.fetchAccessToken();
-      final http.Response response = await http.get(
-          Uri.parse(BASE_URL + endpoint + '&page=${page.toString()}'),
-          headers: {
-            AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
-          });
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-
-        bool hasMore = body['next'] == null ? false : true;
-
-        Iterable list = body['results'];
-
-        list = list.map((notice) => NoticeIntro.fromJSON(notice)).toList();
-        return PaginatedInfo(
-            list: list as List<NoticeIntro?>?, hasMore: hasMore);
-      } else {
-        throw Exception('Failed to load notices');
-      }
-    } catch (e) {
-      throw Exception('Failed to load notices');
-    }
-  }
-
   Future markUnmarkNotice(var obj) async {
     try {
       AccessToken accessTokenObj =

@@ -15,7 +15,6 @@ import '../bloc/list_notices_bloc.dart';
 import '../global/global_constants.dart';
 import '../global/global_functions.dart';
 import 'package:focused_menu/focused_menu.dart';
-import 'filters.dart';
 import 'search_filter_chips.dart';
 import '../repository/filters_repository.dart';
 import 'package:date_format/date_format.dart';
@@ -76,7 +75,6 @@ class _ListNoticesState extends State<ListNotices> {
     }
   }
 
-  // Search chips: same endpoints the filter panel builds.
   GlobalSelection? _category;
   DateTimeRange? _dates;
   String? _dateLabel;
@@ -132,8 +130,7 @@ class _ListNoticesState extends State<ListNotices> {
       result = FilterResult(
           endpoint: range == null
               ? slug
-              : range + '&' + slug.substring(slug.indexOf('?') + 1),
-          label: _category!.display);
+              : range + '&' + slug.substring(slug.indexOf('?') + 1));
     } else if (range != null) {
       result = FilterResult(endpoint: range);
     }
@@ -238,9 +235,7 @@ class _ListNoticesState extends State<ListNotices> {
           : widget.listNoticeMetaData!.isSearch
               ? buildSearchBar(context)
               : buildFiltersAppBar(),
-      body: widget.listNoticeMetaData!.noFilters
-          ? buildListNoticesBox(height, width)
-          : buildAdvanceNoticesBox(height, width),
+      body: buildListNoticesBox(height, width),
     );
   }
 
@@ -362,47 +357,6 @@ class _ListNoticesState extends State<ListNotices> {
     );
   }
 
-  StreamBuilder<bool> buildAdvanceNoticesBox(double height, double width) {
-    return StreamBuilder<bool>(
-        stream: _listNoticesBloc.filterVisibilityStream,
-        initialData: false,
-        builder: (context, snapshot) {
-          return Container(
-            child: Column(
-              children: [
-                Expanded(
-                  flex: snapshot.data! ? 1 : 0,
-                  child: Visibility(
-                      visible: snapshot.data!,
-                      maintainState: true,
-                      child: Container(
-                        height: height * 0.5,
-                        child: Filters(
-                          onApplyFilters: widget.listNoticeMetaData!.isSearch
-                              ? (FilterResult? filterResult) => _listNoticesBloc
-                                  .applySearchFilters(filterResult)
-                              : (FilterResult? filterResult) =>
-                                  _listNoticesBloc.applyFilters(filterResult),
-                          onCancel: _listNoticesBloc.toggleVisibility,
-                        ),
-                      )),
-                ),
-                Expanded(
-                  flex: !snapshot.data! ? 1 : 0,
-                  child: Visibility(
-                    visible: !snapshot.data!,
-                    maintainState: true,
-                    child: Container(
-                        height: height * 0.5,
-                        child: buildListNoticesBox(height, width)),
-                  ),
-                ),
-              ],
-            ),
-          );
-        });
-  }
-
   Container buildListNoticesBox(double height, double width) {
     return Container(
       child: RefreshIndicator(
@@ -414,19 +368,14 @@ class _ListNoticesState extends State<ListNotices> {
             children: [
               !widget.listNoticeMetaData!.noFilters &&
                       !widget.listNoticeMetaData!.isSearch
-                  ? StreamBuilder<String?>(
-                      initialData: widget.listNoticeMetaData!.appBarLabel,
-                      stream: _listNoticesBloc.appBarLabelStream,
-                      builder: (context, snapshot) {
-                        return Container(
-                          padding: EdgeInsets.only(
-                              left: 19.0, right: 19.0, top: 15.0, bottom: 15.0),
-                          child: Text(
-                            snapshot.data!,
-                            style: appLabelTxtStyle,
-                          ),
-                        );
-                      })
+                  ? Container(
+                      padding: EdgeInsets.only(
+                          left: 19.0, right: 19.0, top: 15.0, bottom: 15.0),
+                      child: Text(
+                        widget.listNoticeMetaData!.appBarLabel,
+                        style: appLabelTxtStyle,
+                      ),
+                    )
                   : Container(),
               !widget.listNoticeMetaData!.noFilters &&
                       !widget.listNoticeMetaData!.isSearch

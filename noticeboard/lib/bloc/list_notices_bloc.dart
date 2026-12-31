@@ -22,7 +22,6 @@ class ListNoticesBloc {
   bool hasMore = true;
   bool isLoading = false;
   int _latestFetch = 0; // replies to older fetches are dropped
-  bool filterVisibility = false;
 
   String searchQuery = ''; // search
   bool isSearching = false; // search
@@ -50,18 +49,6 @@ class ListNoticesBloc {
   final _markUnreadController = StreamController<NoticeIntro>();
   StreamSink<NoticeIntro> get markUnreadSink => _markUnreadController.sink;
   Stream<NoticeIntro> get _markUnreadStream => _markUnreadController.stream;
-
-  final _appBarLabelController = StreamController<String?>();
-  StreamSink<String?> get _appBarLabelSink => _appBarLabelController.sink;
-  Stream<String?> get appBarLabelStream => _appBarLabelController.stream;
-
-  final _filterVisibilityController = StreamController<bool>();
-  StreamSink<bool> get filterVisibilitySink => _filterVisibilityController.sink;
-  Stream<bool> get filterVisibilityStream => _filterVisibilityController.stream;
-
-  final _filterActiveController = StreamController<bool>();
-  StreamSink<bool> get _filterActiveSink => _filterActiveController.sink;
-  Stream<bool> get filterActiveStream => _filterActiveController.stream;
 
   final _unreadCountController = StreamController<String>();
   StreamSink<String> get _unreadCountSink => _unreadCountController.sink;
@@ -186,9 +173,7 @@ class ListNoticesBloc {
       await fetchInstituteNotices();
     else if (dynamicFetch == DynamicFetch.fetchPlacementNotices)
       await fetchPlacementNotices();
-    else if (dynamicFetch == DynamicFetch.fetchFilterNotices) {
-      await fetchFilteredNotices();
-    } else if (dynamicFetch == DynamicFetch.fetchImportantNotices)
+    else if (dynamicFetch == DynamicFetch.fetchImportantNotices)
       await fetchImportantNotices();
     else if (dynamicFetch == DynamicFetch.fetchExpiredNotices)
       await fetchExpiredNotices();
@@ -258,11 +243,8 @@ class ListNoticesBloc {
     _eventController.close();
     _listNoticesController.close();
     _toggleBookmarkController.close();
-    _appBarLabelController.close();
     _markReadController.close();
     _markUnreadController.close();
-    _filterVisibilityController.close();
-    _filterActiveController.close();
     _unreadCountController.close();
     _isSearchingController.close();
     _queryController.close();
@@ -311,32 +293,11 @@ class ListNoticesBloc {
           filterResult.endpoint!, page, searchQuery, sortMode));
   }
 
-  Future fetchInstituteNotices() async {
-    _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-    await _showIfLatest(_listNoticesRepository.fetchInstituteNotices(page));
-  }
+  Future fetchInstituteNotices() =>
+      _showIfLatest(_listNoticesRepository.fetchInstituteNotices(page));
 
-  Future fetchPlacementNotices() async {
-    _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-    await _showIfLatest(_listNoticesRepository.fetchPlacementNotices(page));
-  }
-
-  Future fetchFilteredNotices() async {
-    if (filterResult.label != null)
-      _appBarLabelSink.add(filterResult.label);
-    else {
-      _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-      if (listNoticeMetaData!.dynamicFetch ==
-          DynamicFetch.fetchPlacementNotices)
-        filterResult.endpoint = filterResult.endpoint! + '&banner=82';
-      if (listNoticeMetaData!.dynamicFetch ==
-          DynamicFetch.fetchInstituteNotices)
-        filterResult.endpoint =
-            'api/noticeboard/institute_notices/?start=${filterResult.startDate}&end=${filterResult.endDate}';
-    }
-    await _showIfLatest(_listNoticesRepository.fetchFilteredNotices(
-        filterResult.endpoint!, page));
-  }
+  Future fetchPlacementNotices() =>
+      _showIfLatest(_listNoticesRepository.fetchPlacementNotices(page));
 
   Future fetchImportantNotices() =>
       _showIfLatest(_listNoticesRepository.fetchImportantNotices(page));
@@ -347,11 +308,6 @@ class ListNoticesBloc {
   Future fetchBookmarkedNotices() =>
       _showIfLatest(_listNoticesRepository.fetchBookmarkedNotices(page));
 
-  void applySearchFilters(FilterResult? value) async {
-    toggleVisibility();
-    setSearchFilter(value);
-  }
-
   // Used by the search chips; null clears the filter.
   void setSearchFilter(FilterResult? value, {bool refetch = true}) {
     if (value != null) {
@@ -360,34 +316,7 @@ class ListNoticesBloc {
     } else {
       dynamicFetch = listNoticeMetaData!.dynamicFetch;
     }
-    _filterActiveSink.add(value != null);
     if (refetch) searchHandler();
-  }
-
-  void applyFilters(FilterResult? value) async {
-    page = 1;
-    hasMore = true;
-    lazyLoad = false;
-    isLoading = false;
-    toggleVisibility();
-
-    if (value != null) {
-      filterResult = value;
-      dynamicFetch = DynamicFetch.fetchFilterNotices;
-      dynamicFetchNotices();
-    } else {
-      dynamicFetch = listNoticeMetaData!.dynamicFetch;
-      dynamicFetchNotices();
-    }
-    if (dynamicFetch == DynamicFetch.fetchFilterNotices)
-      _filterActiveSink.add(true);
-    else
-      _filterActiveSink.add(false);
-  }
-
-  void toggleVisibility() {
-    filterVisibility = !filterVisibility;
-    filterVisibilitySink.add(filterVisibility);
   }
 
   void updateUnreadCount() async {
