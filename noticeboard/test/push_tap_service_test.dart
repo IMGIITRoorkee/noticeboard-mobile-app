@@ -13,6 +13,7 @@ import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/services/auth/auth_repository.dart';
 import 'package:noticeboard/services/deep_link/deep_link_service.dart';
 import 'package:noticeboard/services/notifications/push_tap_service.dart';
+import 'package:noticeboard/services/shared_http.dart' show getClient;
 
 RemoteMessage push({String type = 'noticeboard_notice', String id = '42'}) =>
     RemoteMessage(
@@ -26,6 +27,7 @@ void main() {
   late PushTapService service;
   late List<String> requests;
   late bool online;
+  late Map<String, Completer<void>> slow; // notices by id, sent when completed
 
   setUp(() {
     taps = StreamController<RemoteMessage>.broadcast();
@@ -37,7 +39,8 @@ void main() {
     );
     requests = [];
     online = true;
-    DeepLinkService.takePendingNotice();
+    slow = {};
+    DeepLinkService.pendingNoticeId = null;
   });
 
   tearDown(() => service.cancel());
@@ -77,9 +80,11 @@ void main() {
             200);
       }
       if (path.contains('/noticeboard/new/')) {
+        final String id = request.url.pathSegments[3];
+        await slow[id]?.future;
         return http.Response(
             jsonEncode({
-              'id': 42,
+              'id': int.parse(id),
               'title': 'Hostels',
               'content': '',
               'datetimeModified': '2026-12-12T10:00:00Z',
@@ -92,6 +97,7 @@ void main() {
       return http.Response('{}', 200);
     });
 
+    getClient = client;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         navigatorKey: navigatorKey,
@@ -144,6 +150,36 @@ void main() {
     });
   });
 
+  testWidgets('a slow older tap does not replace the notice of a newer one',
+      (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      slow['41'] = Completer<void>();
+      service.listen();
+      taps.add(push(id: '41'));
+      await tester.pumpAndSettle();
+      taps.add(push());
+      await tester.pumpAndSettle();
+      expect(find.text('notice 42'), findsOneWidget);
+
+      slow['41']!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('notice 42'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a tap during the launch opens after it', (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      await service.initialNoticeId();
+      taps.add(push(id: '43'));
+      await tester.pumpAndSettle();
+      expect(find.text('/'), findsOneWidget);
+
+      service.listen();
+      await tester.pumpAndSettle();
+      expect(find.text('notice 43'), findsOneWidget);
+    });
+  });
+
   testWidgets('a tap while logged out opens the notice after login, once',
       (tester) async {
     await inApp(tester, loggedIn: false, () async {
@@ -158,7 +194,7 @@ void main() {
           username: 'u', password: 'p', context: context);
       await tester.pumpAndSettle();
       expect(find.text('notice 42'), findsOneWidget);
-      expect(DeepLinkService.takePendingNotice(), null);
+      expect(DeepLinkService.pendingNoticeId, null);
     });
   });
 
@@ -178,6 +214,19 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.text('notice 42'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the banner goes away by itself', (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      service.listen();
+      foreground.add(push());
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 

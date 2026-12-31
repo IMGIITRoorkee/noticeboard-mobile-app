@@ -26,18 +26,13 @@ class AuthRepository {
       await _authService.storeProfile(userProfile);
       unawaited(PushTokenService.instance.register());
       previousRoute = loginRoute;
-      final String? pendingNotice = DeepLinkService.takePendingNotice();
-      if (pendingNotice != null) {
-        await DeepLinkService.openNotice(pendingNotice, goHomeOnError: true);
-      } else {
-        navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
-      }
+      await DeepLinkService.openPendingOrHome();
     } catch (e) {
       throw Exception(e);
     }
   }
 
-  Future checkIfAlreadySignedIn(String? initialNotice) async {
+  Future checkIfAlreadySignedIn() async {
     RefreshToken refreshToken = await _authService.fetchRefreshToken();
     await Future.delayed(Duration(seconds: 1));
     previousRoute = launchingRoute;
@@ -45,13 +40,8 @@ class AuthRepository {
     if (refreshToken.refreshToken != null) {
       await _authService.initHandle();
       unawaited(PushTokenService.instance.register());
-      if (initialNotice != null) {
-        await DeepLinkService.openNotice(initialNotice, goHomeOnError: true);
-      } else {
-        navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
-      }
+      await DeepLinkService.openPendingOrHome();
     } else {
-      DeepLinkService.openAfterLogin(initialNotice);
       navigatorKey.currentState!.pushNamed(loginRoute);
     }
   }
