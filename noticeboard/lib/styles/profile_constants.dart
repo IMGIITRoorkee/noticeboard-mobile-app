@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:noticeboard/global/global_functions.dart';
 
-var globalWhiteColor = Colors.white;
-
 TextStyle blackSuperBoldMediumSizeText =
     TextStyle(fontWeight: FontWeight.bold, fontSize: 24.0);
 
@@ -28,6 +26,10 @@ Icon feedbackIcon = Icon(
 );
 Icon notificationSettingsIcon = Icon(
   Icons.settings,
+  color: globalBlue,
+);
+Icon themeIcon = Icon(
+  Icons.dark_mode,
   color: globalBlue,
 );
 Icon logoutIcon = Icon(

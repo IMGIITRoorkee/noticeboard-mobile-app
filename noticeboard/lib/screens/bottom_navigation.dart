@@ -7,6 +7,7 @@ import '../enum/dynamic_fetch_enum.dart';
 import '../screens/list_notices.dart';
 import '../models/notice_intro.dart';
 import '../bloc/bottom_navigator_bloc.dart';
+import '../styles/app_colors.dart';
 import '../styles/bottom_nav_constants.dart';
 
 class MyBottomNavigationBar extends StatefulWidget {
@@ -72,14 +73,14 @@ class _MyBottomNavigationBarState extends State<MyBottomNavigationBar> {
             ),
             bottomNavigationBar: BottomNavigationBar(
               type: BottomNavigationBarType.fixed,
-              backgroundColor: globalBlueColor,
+              backgroundColor: context.colors.bar,
               items: <BottomNavigationBarItem>[
                 instituteNoticesBottomItem,
                 placementInternshipBottomItem,
               ],
-              unselectedItemColor: Color(0XFFD4D4D4),
+              unselectedItemColor: context.colors.barUnselected,
               currentIndex: snapshot.data!,
-              fixedColor: globalWhiteColor,
+              fixedColor: context.colors.barSelected,
               onTap: onItemTapped,
               iconSize: 25.0,
               unselectedLabelStyle: fixedBottomItemTextStyle,

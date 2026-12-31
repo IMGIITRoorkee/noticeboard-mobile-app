@@ -18,6 +18,7 @@ import 'package:focused_menu/focused_menu.dart';
 import 'search_filter_chips.dart';
 import '../repository/filters_repository.dart';
 import 'package:date_format/date_format.dart';
+import '../styles/app_colors.dart';
 import '../styles/list_notices_consts.dart';
 
 class ListNotices extends StatefulWidget {
@@ -229,7 +230,7 @@ class _ListNoticesState extends State<ListNotices> {
     double width = MediaQuery.of(context).size.width;
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.background,
       appBar: widget.listNoticeMetaData!.noFilters
           ? buildNoFiltersAppBar()
           : widget.listNoticeMetaData!.isSearch
@@ -251,7 +252,7 @@ class _ListNoticesState extends State<ListNotices> {
                 color: Colors.black54,
                 blurRadius: 2.0,
                 offset: Offset(0.0, 0.30))
-          ], color: Colors.white),
+          ], color: context.colors.background),
           padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -262,7 +263,7 @@ class _ListNoticesState extends State<ListNotices> {
                   IconButton(
                       icon: Icon(
                         Icons.arrow_back,
-                        color: Colors.black,
+                        color: context.colors.text,
                       ),
                       onPressed: () {
                         navigatorKey.currentState!.pop();
@@ -295,7 +296,7 @@ class _ListNoticesState extends State<ListNotices> {
                               );
                             }),
                         filled: true,
-                        fillColor: Color(0xFFedf4ff),
+                        fillColor: context.colors.tint,
                         hintText: 'Search all notices',
                       ),
                     ),
@@ -322,7 +323,7 @@ class _ListNoticesState extends State<ListNotices> {
               _listNoticesBloc.pushSearch();
             }),
       ],
-      backgroundColor: globalWhiteColor,
+      backgroundColor: context.colors.background,
       title: appHeading,
       automaticallyImplyLeading: false,
       leading: GestureDetector(
@@ -342,7 +343,7 @@ class _ListNoticesState extends State<ListNotices> {
         },
         icon: Icon(
           Icons.keyboard_arrow_left,
-          color: Colors.black,
+          color: context.colors.text,
           size: 35.0,
         ),
       ),
@@ -352,7 +353,7 @@ class _ListNoticesState extends State<ListNotices> {
               color: globalBlueColor,
               fontSize: 18.0,
               fontWeight: FontWeight.w700)),
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.background,
       elevation: 0,
     );
   }
@@ -373,7 +374,7 @@ class _ListNoticesState extends State<ListNotices> {
                           left: 19.0, right: 19.0, top: 15.0, bottom: 15.0),
                       child: Text(
                         widget.listNoticeMetaData!.appBarLabel,
-                        style: appLabelTxtStyle,
+                        style: appLabelTxtStyle(context),
                       ),
                     )
                   : Container(),
@@ -395,7 +396,7 @@ class _ListNoticesState extends State<ListNotices> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      impNoticesHeading,
+                                      impNoticesHeading(context),
                                       Container(
                                           padding: EdgeInsets.all(5.0),
                                           color: noticeCardColor,
@@ -407,7 +408,7 @@ class _ListNoticesState extends State<ListNotices> {
                                   SizedBox(height: 20.0),
                                   Container(
                                     width: width * 0.95,
-                                    color: noticeInroGapContainerColor,
+                                    color: context.colors.gap,
                                     height: 1,
                                   )
                                 ],
@@ -488,11 +489,13 @@ class _ListNoticesState extends State<ListNotices> {
         initialData: _listNoticesBloc.sortMode,
         builder: (context, snapshot) {
           SortMode current = snapshot.data!;
-          Color pillFg = _expired ? Color(0xFFB0B0B0) : globalBlueColor;
+          Color pillFg =
+              _expired ? context.colors.disabledChipText : globalBlueColor;
           return PopupMenuButton<SortMode>(
             enabled: !_expired,
             initialValue: current,
             onSelected: _listNoticesBloc.setSortMode,
+            color: context.colors.menu,
             itemBuilder: (context) => SortMode.values
                 .map((mode) => PopupMenuItem<SortMode>(
                       value: mode,
@@ -509,7 +512,9 @@ class _ListNoticesState extends State<ListNotices> {
               padding: EdgeInsets.only(left: 14.0, right: 6.0),
               height: 34.0,
               decoration: BoxDecoration(
-                color: _expired ? Color(0xFFF1F1F1) : globalLightBlueColor,
+                color: _expired
+                    ? context.colors.disabledChip
+                    : context.colors.tint,
                 borderRadius: BorderRadius.circular(17.0),
               ),
               child: Row(
@@ -603,6 +608,7 @@ class _ListNoticesState extends State<ListNotices> {
       menuItems: <FocusedMenuItem>[
         // Add Each FocusedMenuItem  for Menu Options
         FocusedMenuItem(
+            backgroundColor: context.colors.menu,
             title: Text(bookMarkTextDecider(noticeIntroObj.starred!)),
             trailingIcon: bookMarkIconDecider(noticeIntroObj.starred!),
             onPressed: () {
@@ -612,6 +618,7 @@ class _ListNoticesState extends State<ListNotices> {
 
         !noticeIntroObj.read!
             ? FocusedMenuItem(
+                backgroundColor: context.colors.menu,
                 title: Text("Mark as Read"),
                 trailingIcon: Icon(Icons.visibility),
                 onPressed: () {
@@ -619,6 +626,7 @@ class _ListNoticesState extends State<ListNotices> {
                   HapticFeedback.lightImpact();
                 })
             : FocusedMenuItem(
+                backgroundColor: context.colors.menu,
                 title: Text("Mark as unread"),
                 trailingIcon: Icon(Icons.visibility_off),
                 onPressed: () {
@@ -633,7 +641,9 @@ class _ListNoticesState extends State<ListNotices> {
   Container buildNoticeIntroContainer(
       NoticeIntro noticeIntroObj, double width, bool isTop) {
     return Container(
-      color: !noticeIntroObj.read! ? globalWhiteColor : noticeReadColor,
+      color: !noticeIntroObj.read!
+          ? context.colors.background
+          : context.colors.readNotice,
       width: width,
       child: Padding(
         padding: !isTop
@@ -670,7 +680,7 @@ class _ListNoticesState extends State<ListNotices> {
                                     width: width,
                                     child: Text(noticeIntroObj.department!,
                                         overflow: TextOverflow.ellipsis,
-                                        style: departmentTxtStyle),
+                                        style: departmentTxtStyle(context)),
                                   ),
                                 ),
                               ],
@@ -681,7 +691,7 @@ class _ListNoticesState extends State<ListNotices> {
                             Container(
                               width: width,
                               child: Text(noticeIntroObj.dateCreated!,
-                                  style: dateTxtStyle,
+                                  style: dateTxtStyle(context),
                                   overflow: TextOverflow.ellipsis),
                             )
                           ],
@@ -712,7 +722,7 @@ class _ListNoticesState extends State<ListNotices> {
                   Center(
                     child: Container(
                       width: width * 0.95,
-                      color: noticeInroGapContainerColor,
+                      color: context.colors.gap,
                       height: 0.3,
                     ),
                   )
