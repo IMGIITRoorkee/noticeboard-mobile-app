@@ -13,8 +13,9 @@ import 'package:noticeboard/global/global_constants.dart';
 import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/screens/authority_settings.dart';
 import 'package:noticeboard/services/notifications/push_permission.dart';
+import 'package:noticeboard/services/shared_http.dart' show getClient;
 
-class FakePermission implements PushPermission {
+class FakePermission extends PushPermission {
   bool allowed = true;
   bool answer = true;
   int requests = 0;
@@ -43,6 +44,7 @@ class FakeServer {
   List<Map> saves = [];
   int saveStatus = 201;
   Completer<void>? gate;
+  Completer<void>? loadGate;
   String validToken = 'access';
 
   Map node(String slug, String name, bool subscribed, [List? children]) => {
@@ -60,6 +62,8 @@ class FakeServer {
       return http.Response('', 401);
     }
     if (request.method == 'GET') {
+      final Set<String> on = {...this.on};
+      await loadGate?.future;
       // The noticeboard is not on the first page
       if (request.url.queryParameters['page'] == '1') {
         return http.Response(
@@ -115,6 +119,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues(
         {'accessToken': 'access', 'refreshToken': 'r'});
     server = FakeServer();
+    getClient = MockClient(server.call);
     permission = FakePermission();
   });
 
@@ -206,6 +211,27 @@ void main() {
     });
   });
 
+  testWidgets('a switch flipped while a failed save is looked up is not lost',
+      (tester) async {
+    await open(tester, () async {
+      await tester.tap(find.text('bhawans'));
+      await tester.pumpAndSettle();
+      server
+        ..saveStatus = 500
+        ..loadGate = Completer<void>();
+      await flip(tester, 'azad');
+      expect(find.text('not saved'), findsOneWidget);
+
+      server.saveStatus = 201;
+      await flip(tester, 'cautley');
+      server.loadGate!.complete();
+      await tester.pumpAndSettle();
+      expect(server.on, {'cautley'});
+      expect(isOn(tester, 'cautley'), isTrue);
+      expect(isOn(tester, 'azad'), isFalse);
+    });
+  });
+
   testWidgets('switches flipped during a save go out together afterwards',
       (tester) async {
     await open(tester, () async {
@@ -288,13 +314,12 @@ void main() {
   });
 
   testWidgets('offers to try again when loading fails', (tester) async {
-    await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
-          home: AuthoritySettings(
-              bloc: AuthoritySettingsBloc(
-                  permission: permission, onSaveFailed: () {}))));
-      await tester.pumpAndSettle();
-      expect(find.text('Try again'), findsOneWidget);
-    }, () => MockClient((_) async => http.Response('', 500)));
+    getClient = MockClient((_) async => http.Response('', 500));
+    await tester.pumpWidget(MaterialApp(
+        home: AuthoritySettings(
+            bloc: AuthoritySettingsBloc(
+                permission: permission, onSaveFailed: () {}))));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
   });
 }

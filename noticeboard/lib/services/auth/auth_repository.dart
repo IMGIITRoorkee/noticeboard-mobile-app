@@ -4,6 +4,7 @@ import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/services/deep_link/deep_link_service.dart';
 import '../../global/global_constants.dart';
 import '../../models/user_tokens.dart';
+import '../notifications/push_permission.dart';
 import '../notifications/push_token_service.dart';
 import 'auth_service.dart';
 import 'package:flutter/material.dart';
@@ -26,18 +27,14 @@ class AuthRepository {
       await _authService.storeProfile(userProfile);
       unawaited(PushTokenService.instance.register());
       previousRoute = loginRoute;
-      final String? pendingNotice = DeepLinkService.takePendingNotice();
-      if (pendingNotice != null) {
-        await DeepLinkService.openNotice(pendingNotice, goHomeOnError: true);
-      } else {
-        navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
-      }
+      await DeepLinkService.openPendingOrHome();
+      unawaited(PushPermission().askFollowersOnce());
     } catch (e) {
       throw Exception(e);
     }
   }
 
-  Future checkIfAlreadySignedIn(String? initialNotice) async {
+  Future checkIfAlreadySignedIn() async {
     RefreshToken refreshToken = await _authService.fetchRefreshToken();
     await Future.delayed(Duration(seconds: 1));
     previousRoute = launchingRoute;
@@ -45,13 +42,9 @@ class AuthRepository {
     if (refreshToken.refreshToken != null) {
       await _authService.initHandle();
       unawaited(PushTokenService.instance.register());
-      if (initialNotice != null) {
-        await DeepLinkService.openNotice(initialNotice, goHomeOnError: true);
-      } else {
-        navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
-      }
+      await DeepLinkService.openPendingOrHome();
+      unawaited(PushPermission().askFollowersOnce());
     } else {
-      DeepLinkService.openAfterLogin(initialNotice);
       navigatorKey.currentState!.pushNamed(loginRoute);
     }
   }

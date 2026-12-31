@@ -72,9 +72,9 @@ class AuthoritySettingsBloc {
         on ? _subscribed.union(slugs) : _subscribed.difference(slugs);
     _emit();
     if (_saving) return;
-    _runningSave = _save();
-    await _runningSave;
-    _runningSave = null;
+    final Future<void> save = _runningSave = _save();
+    await save;
+    if (_runningSave == save) _runningSave = null;
   }
 
   /// The permission can change in system settings while the app is open.
@@ -111,23 +111,27 @@ class AuthoritySettingsBloc {
         await _repository.save(_root!, wanted);
         _saved = wanted;
       }
+      return;
     } catch (e) {
       log('Authority settings: could not save: $e');
       _subscribed = _saved;
       _emit();
       onSaveFailed();
-      // The server may have saved some of it, or all of it but too late
-      try {
-        await _fetch();
-        _emit();
-      } catch (_) {}
     } finally {
       _saving = false;
     }
+    // The server may have saved some of it, or all of it but too late
+    try {
+      await _fetch();
+      _emit();
+    } catch (_) {}
   }
 
   Future<void> _fetch() async {
+    final Set<String> shown = _subscribed;
     final Authority root = await _repository.fetchTree();
+    // Switched meanwhile, so this reply is older than what is on the screen
+    if (!identical(_subscribed, shown)) return;
     _root = root;
     _saved = root.leaves
         .where((leaf) => leaf.subscribed)

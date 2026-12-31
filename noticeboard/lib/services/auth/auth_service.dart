@@ -3,7 +3,7 @@ import 'package:noticeboard/models/user_profile.dart';
 import '../../global/theme_controller.dart';
 import '../endpoints/urls.dart';
 import '../notifications/push_token_service.dart';
-import 'package:http/http.dart' as http;
+import '../shared_http.dart' as http;
 import '../../models/user_tokens.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -117,7 +117,6 @@ class AuthService {
     //AccessToken accessTokenObj = await fetchAccessTokenFromRefresh();
     try {
       AccessToken accessTokenObj = await fetchAccessToken();
-      print(accessTokenObj.accessToken);
       final http.Response userProfileResponse = await http
           .get(Uri.parse(BASE_URL + EP_WHO_AM_I), headers: {
         AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!

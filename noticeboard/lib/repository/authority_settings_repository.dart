@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
-
 import '../models/authority.dart';
 import '../services/auth/auth_service.dart';
 import '../services/endpoints/urls.dart';
+import '../services/shared_http.dart' as http;
 
 /// Reads and writes the authorities the person gets notifications from.
 class AuthoritySettingsRepository {

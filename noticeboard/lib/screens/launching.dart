@@ -25,14 +25,13 @@ class _LauncherState extends State<Launcher> {
   }
 
   Future initiateBrain() async {
-    String? initialNotice;
     try {
-      initialNotice = await DeepLinkService.initialNoticeId() ??
-          await PushTapService.instance.initialNoticeId();
-      await _authRepository.checkIfAlreadySignedIn(initialNotice);
+      DeepLinkService.pendingNoticeId =
+          await DeepLinkService.initialNoticeId() ??
+              await PushTapService.instance.initialNoticeId();
+      await _authRepository.checkIfAlreadySignedIn();
     } catch (e) {
       showGenericError();
-      DeepLinkService.openAfterLogin(initialNotice);
       // Being offline also ends up here, so the session is left in place
       navigatorKey.currentState!.pushNamed(loginRoute);
     }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-var globalWhiteColor = Colors.white;
 var globalBlueColor = Color(0xFF5288da);
 var noticeCardColor = Color(0xFFd62727);
 
