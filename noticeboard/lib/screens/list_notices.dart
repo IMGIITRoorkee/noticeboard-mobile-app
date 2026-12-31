@@ -489,11 +489,13 @@ class _ListNoticesState extends State<ListNotices> {
         initialData: _listNoticesBloc.sortMode,
         builder: (context, snapshot) {
           SortMode current = snapshot.data!;
-          Color pillFg = _expired ? Color(0xFFB0B0B0) : globalBlueColor;
+          Color pillFg =
+              _expired ? context.colors.disabledChipText : globalBlueColor;
           return PopupMenuButton<SortMode>(
             enabled: !_expired,
             initialValue: current,
             onSelected: _listNoticesBloc.setSortMode,
+            color: context.colors.menu,
             itemBuilder: (context) => SortMode.values
                 .map((mode) => PopupMenuItem<SortMode>(
                       value: mode,
@@ -510,7 +512,9 @@ class _ListNoticesState extends State<ListNotices> {
               padding: EdgeInsets.only(left: 14.0, right: 6.0),
               height: 34.0,
               decoration: BoxDecoration(
-                color: _expired ? Color(0xFFF1F1F1) : context.colors.tint,
+                color: _expired
+                    ? context.colors.disabledChip
+                    : context.colors.tint,
                 borderRadius: BorderRadius.circular(17.0),
               ),
               child: Row(

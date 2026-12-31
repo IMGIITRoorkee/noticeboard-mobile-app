@@ -165,6 +165,6 @@ class _ProfileState extends State<Profile> {
       );
     }
 
-    return Image.asset('assets/images/user1.jpg');
+    return buildStateImage('assets/images/user1.jpg');
   }
 }

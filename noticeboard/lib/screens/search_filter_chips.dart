@@ -22,8 +22,8 @@ class SearchChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color fg = !enabled
-        ? Color(0xFFB0B0B0)
-        : (active ? globalBlueColor : Color(0xFF444444));
+        ? context.colors.disabledChipText
+        : (active ? globalBlueColor : context.colors.mutedText);
     return Padding(
       padding: const EdgeInsets.only(right: 8.0),
       child: Material(
@@ -31,8 +31,8 @@ class SearchChip extends StatelessWidget {
         shape: StadiumBorder(
             side: BorderSide(
                 color: !enabled
-                    ? Color(0xFFE3E3E3)
-                    : (active ? globalBlueColor : Color(0xFFC4C7C5)))),
+                    ? context.colors.disabledChipBorder
+                    : (active ? globalBlueColor : context.colors.chipBorder))),
         child: InkWell(
           customBorder: StadiumBorder(),
           onTap: onTap,
@@ -90,13 +90,14 @@ const List<DateChoice> dateChoices = [
   DateChoice('Custom range', null),
 ];
 
-Widget _sheetHandle() => Center(
+Widget _sheetHandle(BuildContext context) => Center(
       child: Container(
         margin: EdgeInsets.only(top: 10.0, bottom: 6.0),
         width: 36.0,
         height: 4.0,
         decoration: BoxDecoration(
-            color: Color(0xFFD0D0D0), borderRadius: BorderRadius.circular(2)),
+            color: context.colors.sheetHandle,
+            borderRadius: BorderRadius.circular(2)),
       ),
     );
 
@@ -110,7 +111,7 @@ Future<DateChoice?> showDateSheet(BuildContext context, String? current) {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sheetHandle(),
+          _sheetHandle(context),
           Padding(
             padding: EdgeInsets.fromLTRB(20.0, 6.0, 20.0, 6.0),
             child: Text('Date',
@@ -201,7 +202,7 @@ class _CategorySheetState extends State<_CategorySheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _sheetHandle(),
+            _sheetHandle(context),
             Row(
               children: [
                 _group == null

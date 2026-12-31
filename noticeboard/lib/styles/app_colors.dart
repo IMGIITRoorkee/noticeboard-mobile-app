@@ -11,13 +11,17 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color text;
   final Color mutedText;
   final Color gap;
-  final Color divider;
   final Color field;
   final Color menu;
   final Color shimmerBase;
   final Color shimmerHighlight;
-  final Color disabledButton;
-  final Color disabledButtonText;
+
+  /// The search chips. The panel of an active one is [tint].
+  final Color chipBorder;
+  final Color disabledChip;
+  final Color disabledChipBorder;
+  final Color disabledChipText;
+  final Color sheetHandle;
 
   /// The bottom navigation and the app bar of a notice.
   final Color bar;
@@ -31,13 +35,15 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.text,
     required this.mutedText,
     required this.gap,
-    required this.divider,
     required this.field,
     required this.menu,
     required this.shimmerBase,
     required this.shimmerHighlight,
-    required this.disabledButton,
-    required this.disabledButtonText,
+    required this.chipBorder,
+    required this.disabledChip,
+    required this.disabledChipBorder,
+    required this.disabledChipText,
+    required this.sheetHandle,
     required this.bar,
     required this.barSelected,
     required this.barUnselected,
@@ -50,13 +56,15 @@ class AppColors extends ThemeExtension<AppColors> {
     text: Color(0xFF000000),
     mutedText: Color(0xFF444444),
     gap: Color(0xFFC4C4C4),
-    divider: Color(0xFF000000),
     field: Color(0xFFEEEEEE),
     menu: Color(0xFFFFFFFF),
     shimmerBase: Color(0xFFE0E0E0),
     shimmerHighlight: Color(0xFFEEEEEE),
-    disabledButton: Color(0xFFD5E1F4),
-    disabledButtonText: Color(0xFF797F89),
+    chipBorder: Color(0xFFC4C7C5),
+    disabledChip: Color(0xFFF1F1F1),
+    disabledChipBorder: Color(0xFFE3E3E3),
+    disabledChipText: Color(0xFFB0B0B0),
+    sheetHandle: Color(0xFFD0D0D0),
     bar: Color(0xFF5288da),
     barSelected: Color(0xFFFFFFFF),
     barUnselected: Color(0xFFD4D4D4),
@@ -69,13 +77,15 @@ class AppColors extends ThemeExtension<AppColors> {
     text: Color(0xFFE6E6E6),
     mutedText: Color(0xFFB8B8B8),
     gap: Color(0xFF4A4A4A),
-    divider: Color(0xFFFFFFFF),
     field: Color(0xFF2A2A2A),
     menu: Color(0xFF2A2A2A),
     shimmerBase: Color(0xFF2A2A2A),
     shimmerHighlight: Color(0xFF3A3A3A),
-    disabledButton: Color(0xFF26303F),
-    disabledButtonText: Color(0xFF8A919B),
+    chipBorder: Color(0xFF5A5A5A),
+    disabledChip: Color(0xFF1E1E1E),
+    disabledChipBorder: Color(0xFF2E2E2E),
+    disabledChipText: Color(0xFF666666),
+    sheetHandle: Color(0xFF5A5A5A),
     bar: Color(0xFF1E1E1E),
     barSelected: Color(0xFF6FA0E8),
     barUnselected: Color(0xFF999999),

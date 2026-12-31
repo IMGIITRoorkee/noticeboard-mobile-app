@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../global/global_functions.dart';
 import 'app_colors.dart';
 
 var globalBlueColor = Color(0xFF5288da);
@@ -49,7 +50,7 @@ Padding buildNoPic() {
   return Padding(
     padding: const EdgeInsets.only(left: 10.0, top: 4.0, bottom: 4.0),
     child: Container(
-      child: Image.asset('assets/images/user1.jpg'),
+      child: buildStateImage('assets/images/user1.jpg'),
     ),
   );
 }
