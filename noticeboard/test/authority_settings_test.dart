@@ -43,6 +43,7 @@ class FakeServer {
   List<Map> saves = [];
   int saveStatus = 201;
   Completer<void>? gate;
+  Completer<void>? loadGate;
   String validToken = 'access';
 
   Map node(String slug, String name, bool subscribed, [List? children]) => {
@@ -60,6 +61,8 @@ class FakeServer {
       return http.Response('', 401);
     }
     if (request.method == 'GET') {
+      final Set<String> on = {...this.on};
+      await loadGate?.future;
       // The noticeboard is not on the first page
       if (request.url.queryParameters['page'] == '1') {
         return http.Response(
@@ -203,6 +206,27 @@ void main() {
       await flip(tester, 'noticeboard__departments');
       expect(isOn(tester, 'noticeboard__departments'), isFalse);
       expect(find.text('not saved'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a switch flipped while a failed save is looked up is not lost',
+      (tester) async {
+    await open(tester, () async {
+      await tester.tap(find.text('bhawans'));
+      await tester.pumpAndSettle();
+      server
+        ..saveStatus = 500
+        ..loadGate = Completer<void>();
+      await flip(tester, 'azad');
+      expect(find.text('not saved'), findsOneWidget);
+
+      server.saveStatus = 201;
+      await flip(tester, 'cautley');
+      server.loadGate!.complete();
+      await tester.pumpAndSettle();
+      expect(server.on, {'cautley'});
+      expect(isOn(tester, 'cautley'), isTrue);
+      expect(isOn(tester, 'azad'), isFalse);
     });
   });
 
