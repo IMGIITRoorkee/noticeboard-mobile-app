@@ -38,15 +38,11 @@ class Category {
 
 class GlobalSelection {
   final String? globalSlug;
-  final String? globalDisplayName;
   final String? display;
-  GlobalSelection({this.globalDisplayName, this.globalSlug, this.display});
+  GlobalSelection({this.globalSlug, this.display});
 }
 
 class FilterResult {
-  final String? label;
   String? endpoint;
-  String? startDate;
-  String? endDate;
-  FilterResult({this.endpoint, this.label, this.startDate, this.endDate});
+  FilterResult({this.endpoint});
 }
