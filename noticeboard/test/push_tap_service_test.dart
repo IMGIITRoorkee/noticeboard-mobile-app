@@ -183,6 +183,19 @@ void main() {
     });
   });
 
+  testWidgets('the banner goes away by itself', (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      service.listen();
+      foreground.add(push());
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 7));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
   testWidgets('an offline tap stays on the screen and shows an error',
       (tester) async {
     await inApp(tester, loggedIn: true, () async {

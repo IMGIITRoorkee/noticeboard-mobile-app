@@ -74,6 +74,7 @@ class PushTapService {
     snackKey.currentState?.showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 6),
+      persist: false, // an action would otherwise keep it on the screen
       content: Text(
         title.isEmpty ? authority : '$authority\n$title',
         maxLines: 3,
