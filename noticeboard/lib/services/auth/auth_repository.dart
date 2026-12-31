@@ -34,7 +34,6 @@ class AuthRepository {
 
   Future checkIfAlreadySignedIn() async {
     RefreshToken refreshToken = await _authService.fetchRefreshToken();
-    await Future.delayed(Duration(seconds: 1));
     previousRoute = launchingRoute;
     log(previousRoute);
     if (refreshToken.refreshToken != null) {

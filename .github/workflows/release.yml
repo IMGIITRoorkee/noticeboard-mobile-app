@@ -21,8 +21,15 @@ on:
         default: completed
 permissions: {}
 jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/checks.yml
+    permissions:
+      contents: read
+
   prepare_release:
     name: Bump version and prepare notes
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: write
