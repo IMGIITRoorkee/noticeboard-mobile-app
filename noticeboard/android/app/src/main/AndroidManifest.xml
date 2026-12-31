@@ -58,6 +58,10 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Android draws only the outline, so the launcher icon shows as a blank square -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
 
     </application>
     <queries>
