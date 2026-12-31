@@ -102,63 +102,6 @@ Container buildSearchBar() {
   );
 }
 
-Widget buildFilterActive(bool filterActive) {
-  if (filterActive) {
-    return Container(
-      margin: EdgeInsets.only(top: 4.0),
-      child: Stack(
-        children: [
-          Icon(
-            Icons.filter_list,
-            color: Color(0xFF5288da),
-            size: 30.0,
-          ),
-          Align(
-            alignment: Alignment.topRight,
-            child: CircleAvatar(
-              radius: 6.0,
-              backgroundColor: Colors.red,
-            ),
-          )
-        ],
-      ),
-    );
-  }
-  return Icon(
-    Icons.filter_list,
-    color: Color(0xFF5288da),
-    size: 30.0,
-  );
-}
-
-Widget buildSearchFilterActive(bool filterActive) {
-  if (filterActive) {
-    return Container(
-      child: Stack(
-        children: [
-          Icon(
-            Icons.filter_list,
-            color: Color(0xFF5288da),
-            size: 30.0,
-          ),
-          Align(
-            alignment: Alignment.topRight,
-            child: CircleAvatar(
-              radius: 6.0,
-              backgroundColor: Colors.red,
-            ),
-          )
-        ],
-      ),
-    );
-  }
-  return Icon(
-    Icons.filter_list,
-    color: Color(0xFF5288da),
-    size: 30.0,
-  );
-}
-
 Center buildNoResults() {
   return Center(
     child: Container(

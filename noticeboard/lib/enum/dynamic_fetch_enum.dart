@@ -1,6 +1,5 @@
 enum DynamicFetch {
   fetchInstituteNotices,
-  fetchFilterNotices,
   fetchPlacementNotices,
   fetchImportantNotices,
   fetchExpiredNotices,

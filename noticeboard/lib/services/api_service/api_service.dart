@@ -2,11 +2,12 @@ import '../../services/auth/auth_service.dart';
 import '../../models/notice_intro.dart';
 import '../../models/user_tokens.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import '../shared_http.dart' as http;
 import '../../services/endpoints/urls.dart';
 import '../../models/notice_content.dart';
 import '../../models/filters_list.dart';
 import '../../models/paginated_info.dart';
+import '../../enum/sort_mode_enum.dart';
 
 class ApiService {
   AuthService _authService = AuthService();
@@ -40,14 +41,24 @@ class ApiService {
     }
   }
 
-  Future<PaginatedInfo> fetchSearchResultsAll(int page, String keyword) async {
+  String _searchParams(String keyword, SortMode sortMode) {
+    return '&keyword=' +
+        Uri.encodeQueryComponent(keyword) +
+        '&sort=' +
+        sortMode.param;
+  }
+
+  Future<PaginatedInfo> fetchSearchResultsAll(
+      int page, String keyword, SortMode sortMode) async {
     try {
       AccessToken accessTokenObj =
           // await _authService.fetchAccessTokenFromRefresh();
           await _authService.fetchAccessToken();
       final http.Response allSearchResponse = await http.get(
-          Uri.parse(
-              BASE_URL + ALL_NOTICES + page.toString() + '&keyword=$keyword'),
+          Uri.parse(BASE_URL +
+              ALL_NOTICES +
+              page.toString() +
+              _searchParams(keyword, sortMode)),
           headers: {
             AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
           });
@@ -71,7 +82,7 @@ class ApiService {
   }
 
   Future<PaginatedInfo> fetchSearchFilteredResults(
-      String endpoint, int page, String keyword) async {
+      String endpoint, int page, String keyword, SortMode sortMode) async {
     try {
       AccessToken accessTokenObj =
           // await _authService.fetchAccessTokenFromRefresh();
@@ -80,7 +91,7 @@ class ApiService {
           Uri.parse(BASE_URL +
               endpoint +
               '&page=${page.toString()}' +
-              '&keyword=$keyword'),
+              _searchParams(keyword, sortMode)),
           headers: {
             AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
           });
@@ -197,34 +208,6 @@ class ApiService {
 
       if (placementNoticesResponse.statusCode == 200) {
         final body = jsonDecode(placementNoticesResponse.body);
-        bool hasMore = body['next'] == null ? false : true;
-
-        Iterable list = body['results'];
-
-        list = list.map((notice) => NoticeIntro.fromJSON(notice)).toList();
-        return PaginatedInfo(
-            list: list as List<NoticeIntro?>?, hasMore: hasMore);
-      } else {
-        throw Exception('Failed to load notices');
-      }
-    } catch (e) {
-      throw Exception('Failed to load notices');
-    }
-  }
-
-  Future<PaginatedInfo> fetchFilteredNotices(String endpoint, int page) async {
-    try {
-      AccessToken accessTokenObj =
-          //     await _authService.fetchAccessTokenFromRefresh();
-          await _authService.fetchAccessToken();
-      final http.Response response = await http.get(
-          Uri.parse(BASE_URL + endpoint + '&page=${page.toString()}'),
-          headers: {
-            AUTHORIZAION_KEY: AUTHORIZATION_PREFIX + accessTokenObj.accessToken!
-          });
-      if (response.statusCode == 200) {
-        final body = jsonDecode(response.body);
-
         bool hasMore = body['next'] == null ? false : true;
 
         Iterable list = body['results'];
