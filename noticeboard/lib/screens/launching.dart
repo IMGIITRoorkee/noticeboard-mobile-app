@@ -25,13 +25,13 @@ class _LauncherState extends State<Launcher> {
 
   Future initiateBrain() async {
     try {
-      String? noticeFromLink = await DeepLinkService.initialNoticeId();
-      await _authRepository.checkIfAlreadySignedIn(noticeFromLink);
-      DeepLinkService.listen();
+      DeepLinkService.pendingNoticeId = await DeepLinkService.initialNoticeId();
+      await _authRepository.checkIfAlreadySignedIn();
     } catch (e) {
       showGenericError();
       logout();
     }
+    DeepLinkService.listen();
   }
 
   Future logout() async {
