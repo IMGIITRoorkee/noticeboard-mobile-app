@@ -13,6 +13,7 @@ import 'package:noticeboard/global/global_constants.dart';
 import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/screens/authority_settings.dart';
 import 'package:noticeboard/services/notifications/push_permission.dart';
+import 'package:noticeboard/services/shared_http.dart' show getClient;
 
 class FakePermission extends PushPermission {
   bool allowed = true;
@@ -118,6 +119,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues(
         {'accessToken': 'access', 'refreshToken': 'r'});
     server = FakeServer();
+    getClient = MockClient(server.call);
     permission = FakePermission();
   });
 
@@ -312,13 +314,12 @@ void main() {
   });
 
   testWidgets('offers to try again when loading fails', (tester) async {
-    await http.runWithClient(() async {
-      await tester.pumpWidget(MaterialApp(
-          home: AuthoritySettings(
-              bloc: AuthoritySettingsBloc(
-                  permission: permission, onSaveFailed: () {}))));
-      await tester.pumpAndSettle();
-      expect(find.text('Try again'), findsOneWidget);
-    }, () => MockClient((_) async => http.Response('', 500)));
+    getClient = MockClient((_) async => http.Response('', 500));
+    await tester.pumpWidget(MaterialApp(
+        home: AuthoritySettings(
+            bloc: AuthoritySettingsBloc(
+                permission: permission, onSaveFailed: () {}))));
+    await tester.pumpAndSettle();
+    expect(find.text('Try again'), findsOneWidget);
   });
 }
