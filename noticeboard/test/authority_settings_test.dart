@@ -14,7 +14,7 @@ import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/screens/authority_settings.dart';
 import 'package:noticeboard/services/notifications/push_permission.dart';
 
-class FakePermission implements PushPermission {
+class FakePermission extends PushPermission {
   bool allowed = true;
   bool answer = true;
   int requests = 0;
