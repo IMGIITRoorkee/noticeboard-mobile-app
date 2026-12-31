@@ -13,6 +13,9 @@ import '../endpoints/urls.dart';
 /// logout, so that each install keeps exactly one token on the server.
 const String installIdKey = 'pushInstallId';
 
+// The server only sends this install the notifications of this app
+const String _appName = 'noticeboard';
+
 // Set until the token that older versions of the app registered is removed
 const String _legacyCleanupKey = 'pushLegacyCleanup';
 
@@ -120,7 +123,7 @@ class PushTokenService {
           ..headers[CONTENT_TYPE_KEY] = CONTENT_TYPE
           ..body = jsonEncode({
             'client_identifier': clientIdentifier,
-            if (token != null) 'token': token,
+            if (token != null) ...{'token': token, 'app': _appName},
           });
 
     final http.StreamedResponse response =

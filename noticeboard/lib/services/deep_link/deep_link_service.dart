@@ -14,7 +14,7 @@ import '../auth/auth_service.dart';
 class DeepLinkService {
   static StreamSubscription<Uri>? _sub;
   static String? _initialLink;
-  static String? _pendingNotice;
+  static String? pendingNoticeId; // opened once the user is logged in
 
   // Notice id from the link that launched the app.
   static Future<String?> initialNoticeId() async {
@@ -51,20 +51,11 @@ class DeepLinkService {
     return int.tryParse(segs[i + 1]) == null ? null : segs[i + 1];
   }
 
-  // Remembers a notice that was asked for while nobody is logged in.
-  static void openAfterLogin(String? id) => _pendingNotice = id;
-
-  static String? takePendingNotice() {
-    final String? id = _pendingNotice;
-    _pendingNotice = null;
-    return id;
-  }
-
   static Future<void> openWhileRunning(String id) async {
     final AuthService authService = AuthService();
     final refreshToken = await authService.fetchRefreshToken();
     if (refreshToken.refreshToken == null) {
-      openAfterLogin(id);
+      pendingNoticeId = id;
       return;
     }
     try {
@@ -76,6 +67,17 @@ class DeepLinkService {
       return;
     }
     await openNotice(id, goHomeOnError: false);
+  }
+
+  // Where a logged in user starts: the notice they followed a link to, or home.
+  static Future<void> openPendingOrHome() async {
+    final String? id = pendingNoticeId;
+    pendingNoticeId = null;
+    if (id != null) {
+      await openNotice(id, goHomeOnError: true);
+    } else {
+      navigatorKey.currentState!.pushNamed(bottomNavigationRoute);
+    }
   }
 
   // Puts the notice on top of home, so back lands on home.

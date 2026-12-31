@@ -50,12 +50,6 @@ class ListNoticesRepository {
     return allPlacementNotices;
   }
 
-  Future<PaginatedInfo> fetchFilteredNotices(String endpoint, int page) async {
-    PaginatedInfo filteredNotices =
-        await _apiService.fetchFilteredNotices(endpoint, page);
-    return filteredNotices;
-  }
-
   Future<PaginatedInfo> fetchSearchFilteredNotices(
       String endpoint, int page, String keyword, SortMode sortMode) async {
     PaginatedInfo searchFilteredNotices = await _apiService

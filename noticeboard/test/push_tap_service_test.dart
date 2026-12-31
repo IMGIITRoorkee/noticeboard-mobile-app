@@ -13,6 +13,7 @@ import 'package:noticeboard/routes/routing_constants.dart';
 import 'package:noticeboard/services/auth/auth_repository.dart';
 import 'package:noticeboard/services/deep_link/deep_link_service.dart';
 import 'package:noticeboard/services/notifications/push_tap_service.dart';
+import 'package:noticeboard/services/shared_http.dart' show getClient;
 
 RemoteMessage push({String type = 'noticeboard_notice', String id = '42'}) =>
     RemoteMessage(
@@ -37,7 +38,7 @@ void main() {
     );
     requests = [];
     online = true;
-    DeepLinkService.takePendingNotice();
+    DeepLinkService.pendingNoticeId = null;
   });
 
   tearDown(() => service.cancel());
@@ -92,6 +93,7 @@ void main() {
       return http.Response('{}', 200);
     });
 
+    getClient = client;
     await http.runWithClient(() async {
       await tester.pumpWidget(MaterialApp(
         navigatorKey: navigatorKey,
@@ -158,7 +160,7 @@ void main() {
           username: 'u', password: 'p', context: context);
       await tester.pumpAndSettle();
       expect(find.text('notice 42'), findsOneWidget);
-      expect(DeepLinkService.takePendingNotice(), null);
+      expect(DeepLinkService.pendingNoticeId, null);
     });
   });
 

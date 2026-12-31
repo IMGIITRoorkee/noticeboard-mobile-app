@@ -48,8 +48,11 @@ void main() {
 
     final installId = await storage.read(key: installIdKey);
     expect(installId, hasLength(32));
-    expect(body(requests.first),
-        {'client_identifier': installId, 'token': 'fcm-1'});
+    expect(body(requests.first), {
+      'client_identifier': installId,
+      'token': 'fcm-1',
+      'app': 'noticeboard',
+    });
     expect(requests.first.headers['Authorization'], 'Bearer access');
   });
 
@@ -98,6 +101,7 @@ void main() {
     expect(body(requests.single), {
       'client_identifier': await storage.read(key: installIdKey),
       'token': 'fcm-2',
+      'app': 'noticeboard',
     });
   });
 
