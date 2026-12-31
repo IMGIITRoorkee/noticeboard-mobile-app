@@ -27,6 +27,7 @@ void main() {
   late PushTapService service;
   late List<String> requests;
   late bool online;
+  late Map<String, Completer<void>> slow; // notices by id, sent when completed
 
   setUp(() {
     taps = StreamController<RemoteMessage>.broadcast();
@@ -38,6 +39,7 @@ void main() {
     );
     requests = [];
     online = true;
+    slow = {};
     DeepLinkService.pendingNoticeId = null;
   });
 
@@ -78,9 +80,11 @@ void main() {
             200);
       }
       if (path.contains('/noticeboard/new/')) {
+        final String id = request.url.pathSegments[3];
+        await slow[id]?.future;
         return http.Response(
             jsonEncode({
-              'id': 42,
+              'id': int.parse(id),
               'title': 'Hostels',
               'content': '',
               'datetimeModified': '2026-12-12T10:00:00Z',
@@ -143,6 +147,23 @@ void main() {
       navigatorKey.currentState!.pop();
       await tester.pumpAndSettle();
       expect(find.text(bottomNavigationRoute), findsOneWidget);
+    });
+  });
+
+  testWidgets('a slow older tap does not replace the notice of a newer one',
+      (tester) async {
+    await inApp(tester, loggedIn: true, () async {
+      slow['41'] = Completer<void>();
+      service.listen();
+      taps.add(push(id: '41'));
+      await tester.pumpAndSettle();
+      taps.add(push());
+      await tester.pumpAndSettle();
+      expect(find.text('notice 42'), findsOneWidget);
+
+      slow['41']!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('notice 42'), findsOneWidget);
     });
   });
 

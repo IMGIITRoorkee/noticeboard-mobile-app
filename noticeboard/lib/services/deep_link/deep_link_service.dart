@@ -15,6 +15,7 @@ class DeepLinkService {
   static StreamSubscription<Uri>? _sub;
   static String? _initialLink;
   static String? pendingNoticeId; // opened once the user is logged in
+  static String? _latestId; // a slow reply to an older tap must not replace it
 
   // Notice id from the link that launched the app.
   static Future<String?> initialNoticeId() async {
@@ -52,6 +53,7 @@ class DeepLinkService {
   }
 
   static Future<void> openWhileRunning(String id) async {
+    _latestId = id;
     final AuthService authService = AuthService();
     final refreshToken = await authService.fetchRefreshToken();
     if (refreshToken.refreshToken == null) {
@@ -73,6 +75,7 @@ class DeepLinkService {
   static Future<void> openPendingOrHome() async {
     final String? id = pendingNoticeId;
     pendingNoticeId = null;
+    _latestId = id;
     if (id != null) {
       await openNotice(id, goHomeOnError: true);
     } else {
@@ -86,6 +89,7 @@ class DeepLinkService {
     try {
       NoticeContent notice =
           await ApiService().fetchNoticeContent(int.parse(id));
+      if (id != _latestId) return;
       NoticeIntro noticeIntro = NoticeIntro(
         id: notice.id,
         title: notice.title,
@@ -105,6 +109,7 @@ class DeepLinkService {
             noticeIntro, [noticeIntro], listNoticesBloc, false),
       );
     } catch (e) {
+      if (id != _latestId) return;
       showGenericError();
       if (goHomeOnError) {
         navigatorKey.currentState!
