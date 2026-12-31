@@ -71,7 +71,7 @@ class NoticeContentBloc {
         }
       } else if (event == NoticeContentEvents.shareNotice) {
         Share.share(
-            '${BASE_URL}noticeboard/notice/' + noticeIntro!.id.toString(),
+            '${noticeIntro!.title}\n${BASE_URL}noticeboard/notice/${noticeIntro!.id}',
             subject: 'Share notice');
       }
     });
