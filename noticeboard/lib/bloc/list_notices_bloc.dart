@@ -21,6 +21,7 @@ class ListNoticesBloc {
   List<NoticeIntro?>? dynamicNoticeList;
   bool hasMore = true;
   bool isLoading = false;
+  int _latestFetch = 0; // replies to older fetches are dropped
   bool filterVisibility = false;
 
   String searchQuery = ''; // search
@@ -173,6 +174,7 @@ class ListNoticesBloc {
   }
 
   Future dynamicFetchNotices() async {
+    final int fetch = ++_latestFetch;
     if (!listNoticeMetaData!.isSearch && !listNoticeMetaData!.noFilters)
       updateUnreadCount();
     if (!lazyLoad) _listNoticesSink.add(null);
@@ -192,6 +194,7 @@ class ListNoticesBloc {
       await fetchExpiredNotices();
     else if (dynamicFetch == DynamicFetch.fetchBookmarkedNotices)
       await fetchBookmarkedNotices();
+    if (fetch == _latestFetch) isLoading = false;
   }
 
   void pushNoticeDetail(NoticeIntro noticeIntro,
@@ -217,6 +220,19 @@ class ListNoticesBloc {
             arguments: NoticeDetailArgument(
                 noticeIntro, listOfNotices, listNoticesBloc , goingToPrevNotice))
         .then((value) => updateUi(value as NoticeIntro?));
+  }
+
+  // A slow reply to an older fetch must not replace the newer list.
+  Future _showIfLatest(Future<PaginatedInfo> reply) async {
+    final int fetch = _latestFetch;
+    try {
+      PaginatedInfo paginatedInfo = await reply;
+      if (fetch != _latestFetch) return;
+      handleAfterFetch(paginatedInfo.hasMore!, paginatedInfo.list);
+    } catch (e) {
+      if (fetch == _latestFetch && !_listNoticesController.isClosed)
+        _listNoticesSink.addError(e.toString());
+    }
   }
 
   void handleAfterFetch(bool doesItHasMore, List<NoticeIntro?>? list) {
@@ -280,124 +296,56 @@ class ListNoticesBloc {
       page++;
       lazyLoad = true;
       await dynamicFetchNotices();
-      isLoading = false;
     }
   }
 
   Future fetchAllSearch() async {
-    if (searchQuery != '') {
-      try {
-        PaginatedInfo paginatedInfo = await _listNoticesRepository
-            .fetchAllSearchResults(page, searchQuery, sortMode);
-        List<NoticeIntro?>? allSearchResults = paginatedInfo.list;
-        handleAfterFetch(paginatedInfo.hasMore!, allSearchResults);
-      } catch (e) {
-        if (!_listNoticesController.isClosed)
-          _listNoticesSink.addError(e.toString());
-      }
-    }
+    if (searchQuery != '')
+      await _showIfLatest(_listNoticesRepository.fetchAllSearchResults(
+          page, searchQuery, sortMode));
   }
 
   Future fetchFilteredSearch() async {
-    if (searchQuery != '') {
-      try {
-        PaginatedInfo paginatedInfo =
-            await _listNoticesRepository.fetchSearchFilteredNotices(
-                filterResult.endpoint!, page, searchQuery, sortMode);
-        List<NoticeIntro?>? allSearchFilteredNotices = paginatedInfo.list;
-        handleAfterFetch(paginatedInfo.hasMore!, allSearchFilteredNotices);
-      } catch (e) {
-        if (!_listNoticesController.isClosed)
-          _listNoticesSink.addError(e.toString());
-      }
-    }
+    if (searchQuery != '')
+      await _showIfLatest(_listNoticesRepository.fetchSearchFilteredNotices(
+          filterResult.endpoint!, page, searchQuery, sortMode));
   }
 
   Future fetchInstituteNotices() async {
     _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-    try {
-      PaginatedInfo paginatedInfo =
-          await _listNoticesRepository.fetchInstituteNotices(page);
-      List<NoticeIntro?>? allInstituteNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allInstituteNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
-    }
+    await _showIfLatest(_listNoticesRepository.fetchInstituteNotices(page));
   }
 
   Future fetchPlacementNotices() async {
     _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-    try {
-      PaginatedInfo paginatedInfo =
-          await _listNoticesRepository.fetchPlacementNotices(page);
-      List<NoticeIntro?>? allPlacementNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allPlacementNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
-    }
+    await _showIfLatest(_listNoticesRepository.fetchPlacementNotices(page));
   }
 
   Future fetchFilteredNotices() async {
-    try {
-      if (filterResult.label != null)
-        _appBarLabelSink.add(filterResult.label);
-      else {
-        _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
-        if (listNoticeMetaData!.dynamicFetch ==
-            DynamicFetch.fetchPlacementNotices)
-          filterResult.endpoint = filterResult.endpoint! + '&banner=82';
-        if (listNoticeMetaData!.dynamicFetch ==
-            DynamicFetch.fetchInstituteNotices)
-          filterResult.endpoint =
-              'api/noticeboard/institute_notices/?start=${filterResult.startDate}&end=${filterResult.endDate}';
-      }
-      PaginatedInfo paginatedInfo = await _listNoticesRepository
-          .fetchFilteredNotices(filterResult.endpoint!, page);
-      List<NoticeIntro?>? allFilteredNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allFilteredNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
+    if (filterResult.label != null)
+      _appBarLabelSink.add(filterResult.label);
+    else {
+      _appBarLabelSink.add(listNoticeMetaData!.appBarLabel);
+      if (listNoticeMetaData!.dynamicFetch ==
+          DynamicFetch.fetchPlacementNotices)
+        filterResult.endpoint = filterResult.endpoint! + '&banner=82';
+      if (listNoticeMetaData!.dynamicFetch ==
+          DynamicFetch.fetchInstituteNotices)
+        filterResult.endpoint =
+            'api/noticeboard/institute_notices/?start=${filterResult.startDate}&end=${filterResult.endDate}';
     }
+    await _showIfLatest(_listNoticesRepository.fetchFilteredNotices(
+        filterResult.endpoint!, page));
   }
 
-  Future fetchImportantNotices() async {
-    try {
-      PaginatedInfo paginatedInfo =
-          await _listNoticesRepository.fetchImportantNotices(page);
-      List<NoticeIntro?>? allImportantNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allImportantNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
-    }
-  }
+  Future fetchImportantNotices() =>
+      _showIfLatest(_listNoticesRepository.fetchImportantNotices(page));
 
-  Future fetchExpiredNotices() async {
-    try {
-      PaginatedInfo paginatedInfo =
-          await _listNoticesRepository.fetchExpiredNotices(page);
-      List<NoticeIntro?>? allExpiredNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allExpiredNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
-    }
-  }
+  Future fetchExpiredNotices() =>
+      _showIfLatest(_listNoticesRepository.fetchExpiredNotices(page));
 
-  Future fetchBookmarkedNotices() async {
-    try {
-      PaginatedInfo paginatedInfo =
-          await _listNoticesRepository.fetchBookmarkedNotices(page);
-      List<NoticeIntro?>? allBookmarkedNotices = paginatedInfo.list;
-      handleAfterFetch(paginatedInfo.hasMore!, allBookmarkedNotices);
-    } catch (e) {
-      if (!_listNoticesController.isClosed)
-        _listNoticesSink.addError(e.toString());
-    }
-  }
+  Future fetchBookmarkedNotices() =>
+      _showIfLatest(_listNoticesRepository.fetchBookmarkedNotices(page));
 
   void applySearchFilters(FilterResult? value) async {
     toggleVisibility();
